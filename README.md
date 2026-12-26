@@ -2,6 +2,9 @@
 
 An original farm simulator set in Hungarian landscapes, with a modern interface. It follows the tradition of classic farming games, with its own name, rules, graphics and sounds. It contains no code or graphics from any other game. The images are pre-rendered from original 3D scenes (made in Blender, partly with CC0 materials from Poly Haven); the sounds are generated in code at runtime.
 
+[Download for macOS and Windows (.dmg and .zip)](https://github.com/benedeksebok/barazda/releases)
+
+
 ## Screenshots
 
 ![Start screen with saved games and the available landscapes](screenshots/Barazda%20screenshot%2000.png)
