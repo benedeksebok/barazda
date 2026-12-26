@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barázda</title>
+<meta name="description" content="Barázda is a farming game for macOS and Windows. Turn a small homestead into a thriving farm.">
+<meta name="theme-color" content="#2b5134">
+<meta property="og:title" content="Barázda">
+<meta property="og:description" content="Turn a small homestead into a thriving farm.">
+<meta property="og:image" content="images/share.jpg">
+<link rel="icon" href="images/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+<header class="bar"><div class="dots">
+  <nav aria-label="Page">
+    <a class="logo" href="#top"><img src="images/icon.png" alt="" width="40" height="40">Barázda</a>
+    <a href="#crops">Crops</a><a href="#market">Market</a><a href="#build">Building</a><a href="#maps">Landscapes</a><a href="#controls">Controls</a><a href="#download">Download</a>
+  </nav>
+</div></header>
+
+<div class="band dots top">
+  <div class="intro">
+    <div>
+      <h1>Barázda</h1>
+      <p>Turn a small homestead into a thriving farm. Plow, sow and harvest through the year, then pick the right moment to sell.</p>
+    </div>
+    <p class="get"><a class="btn" href="downloads/Barazda-1.0.0-arm64.dmg" download>Download for Mac</a><a class="btn alt" href="downloads/Barazda-Windows-1.0.0.zip" download>Download for Windows</a></p>
+  </div>
+</div>
+
+<main>
+<section class="seasons" aria-label="The same farm in four seasons">
+  <input type="radio" name="season" id="spring">
+  <input type="radio" name="season" id="summer" checked>
+  <input type="radio" name="season" id="autumn">
+  <input type="radio" name="season" id="winter">
+  <div class="stage">
+    <img class="spring" src="images/spring.webp" alt="The farm in spring, seen from above" width="2400" height="1453">
+    <img class="summer" src="images/summer.webp" alt="The farm in summer, seen from above" width="2400" height="1453" fetchpriority="high">
+    <img class="autumn" src="images/autumn.webp" alt="The farm in autumn, seen from above" width="2400" height="1453">
+    <img class="winter" src="images/winter.webp" alt="The farm in winter, seen from above" width="2400" height="1453">
+  </div>
+  <div class="dock">
+    <div class="tabs"><label for="spring">Spring</label><label for="summer">Summer</label><label for="autumn">Autumn</label><label for="winter">Winter</label></div>
+    <div class="notes"><p class="spring">Rapeseed is in flower. Sow corn, sunflower and soybeans in April and May.</p><p class="summer">Winter wheat ripens in July, and the combines head out.</p><p class="autumn">Bring in what is still standing, then sow next year’s wheat.</p><p class="winter">The fields rest under snow. Crops you kept in the silo now fetch more.</p></div>
+  </div>
+</section>
+
+<section class="band two">
+  <div><h2>Give the order, and the machines set out</h2></div>
+  <p>Tractors and combines drive out from the shed, work the field strip by strip and go home when they are done. Set a crop rotation, switch on automation, and the farm keeps itself going while you plan the next step.</p>
+</section>
+<img class="full" src="images/harvest.webp" alt="A green combine cutting a wheat field next to the farmhouse, a yellow one starting on the next field" width="2400" height="1453" loading="lazy">
+
+<section class="band" id="crops">
+  <h2>Twelve crops, each with its own season</h2>
+  <p class="lead">The marked months are when you can sow. Water, nutrients, weeds, pests and frost decide how much you bring home.</p>
+  <ul class="crops">
+      <li><img src="images/crops/buza.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Wheat</h3><p>A reliable autumn crop, harvested in summer.</p><ol aria-label="Sow in September, October, November"><li>J</li><li>F</li><li>M</li><li>A</li><li>M</li><li>J</li><li>J</li><li>A</li><li class="on">S</li><li class="on">O</li><li class="on">N</li><li>D</li></ol></div></li>
+      <li><img src="images/crops/repce.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Rapeseed</h3><p>Needs plenty of nutrients, but pays well.</p><ol aria-label="Sow in August, September"><li>J</li><li>F</li><li>M</li><li>A</li><li>M</li><li>J</li><li>J</li><li class="on">A</li><li class="on">S</li><li>O</li><li>N</li><li>D</li></ol></div></li>
+      <li><img src="images/crops/kukorica.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Corn</h3><p>High yield, also good as feed.</p><ol aria-label="Sow in April, May"><li>J</li><li>F</li><li>M</li><li class="on">A</li><li class="on">M</li><li>J</li><li>J</li><li>A</li><li>S</li><li>O</li><li>N</li><li>D</li></ol></div></li>
+      <li><img src="images/crops/napraforgo.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Sunflower</h3><p>Copes well with drought.</p><ol aria-label="Sow in April, May"><li>J</li><li>F</li><li>M</li><li class="on">A</li><li class="on">M</li><li>J</li><li>J</li><li>A</li><li>S</li><li>O</li><li>N</li><li>D</li></ol></div></li>
+      <li><img src="images/crops/szoja.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Soybeans</h3><p>Replenishes the soil with nitrogen.</p><ol aria-label="Sow in April, May"><li>J</li><li>F</li><li>M</li><li class="on">A</li><li class="on">M</li><li>J</li><li>J</li><li>A</li><li>S</li><li>O</li><li>N</li><li>D</li></ol></div></li>
+      <li><img src="images/crops/lucerna.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Alfalfa</h3><p>A feed crop you can mow several times a year.</p><ol aria-label="Sow in March, April, August"><li>J</li><li>F</li><li class="on">M</li><li class="on">A</li><li>M</li><li>J</li><li>J</li><li class="on">A</li><li>S</li><li>O</li><li>N</li><li>D</li></ol></div></li>
+      <li><img src="images/crops/burgonya.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Potatoes</h3><p>Does best in loose soil with steady watering.</p><ol aria-label="Sow in March, April, May"><li>J</li><li>F</li><li class="on">M</li><li class="on">A</li><li class="on">M</li><li>J</li><li>J</li><li>A</li><li>S</li><li>O</li><li>N</li><li>D</li></ol></div></li>
+      <li><img src="images/crops/paprika.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Peppers</h3><p>Delicate and thirsty, but valuable.</p><ol aria-label="Sow in May, June"><li>J</li><li>F</li><li>M</li><li>A</li><li class="on">M</li><li class="on">J</li><li>J</li><li>A</li><li>S</li><li>O</li><li>N</li><li>D</li></ol></div></li>
+      <li><img src="images/crops/paradicsom.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Tomatoes</h3><p>Ripens fast, spoils fast.</p><ol aria-label="Sow in May, June"><li>J</li><li>F</li><li>M</li><li>A</li><li class="on">M</li><li class="on">J</li><li>J</li><li>A</li><li>S</li><li>O</li><li>N</li><li>D</li></ol></div></li>
+      <li><img src="images/crops/dinnye.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Watermelon</h3><p>Likes warmth and sandy soil.</p><ol aria-label="Sow in May"><li>J</li><li>F</li><li>M</li><li>A</li><li class="on">M</li><li>J</li><li>J</li><li>A</li><li>S</li><li>O</li><li>N</li><li>D</li></ol></div></li>
+      <li><img src="images/crops/szolo.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Grapes</h3><p>Perennial. Bears fruit from the second year.</p><ol aria-label="Sow in March, April, October, November"><li>J</li><li>F</li><li class="on">M</li><li class="on">A</li><li>M</li><li>J</li><li>J</li><li>A</li><li>S</li><li class="on">O</li><li class="on">N</li><li>D</li></ol></div></li>
+      <li><img src="images/crops/alma.webp" alt="" width="64" height="64" loading="lazy"><div><h3>Apples</h3><p>Perennial. Sensitive to spring frost.</p><ol aria-label="Sow in March, April, October, November"><li>J</li><li>F</li><li class="on">M</li><li class="on">A</li><li>M</li><li>J</li><li>J</li><li>A</li><li>S</li><li class="on">O</li><li class="on">N</li><li>D</li></ol></div></li>
+  </ul>
+</section>
+
+<section class="band dots" id="market">
+  <h2>Sell at harvest, or wait for a better price</h2>
+  <p class="lead">Prices drop when everyone is harvesting and climb towards winter. Selling a lot at once pushes them down too.</p>
+  <div class="panels">
+    <figure><a href="images/panel-field.webp"><img src="images/panel-field.webp" alt="Field panel: sunflower at 53% growth, with water, nutrients, weeds, pests and disease" width="656" height="1336" loading="lazy"></a><figcaption><b>Field.</b> See what a crop needs and what it should earn.</figcaption></figure>
+    <figure><a href="images/panel-market.webp"><img src="images/panel-market.webp" alt="Market panel: an order for potatoes, the wheat price chart and storage levels" width="784" height="1204" loading="lazy"></a><figcaption><b>Market.</b> Follow prices and fill orders from the village, which pay above the market.</figcaption></figure>
+    <figure><a href="images/panel-money.webp"><img src="images/panel-money.webp" alt="Finance panel: net worth, loan, insurance and the past 12 months" width="784" height="1204" loading="lazy"></a><figcaption><b>Finance.</b> Borrow, insure your crops and check where the money went.</figcaption></figure>
+  </div>
+</section>
+
+<section class="band" id="build">
+  <h2>Build up the farmyard</h2>
+  <a class="shot" href="images/build.webp"><img src="images/build.webp" alt="The game window with the building menu open above the farm" width="2400" height="1453" loading="lazy"></a>
+  <dl>
+        <div><dt>Silo</dt><dd>+200 t of dry storage for grain and feed.</dd></div>
+        <div><dt>Cold store</dt><dd>+120 t of cold storage. Fruit and vegetables spoil more slowly.</dd></div>
+        <div><dt>Machine shed</dt><dd>Room for 3 machines. They set out from here.</dd></div>
+        <div><dt>Water tower</dt><dd>Lets you irrigate fields within 9 tiles.</dd></div>
+        <div><dt>Barn</dt><dd>Winter shelter for animals within 10 tiles.</dd></div>
+        <div><dt>Apiary</dt><dd>+12% yield for nearby pollinated crops, plus honey income.</dd></div>
+        <div><dt>Weather station</dt><dd>7-day forecast instead of 3, and milder storm damage.</dd></div>
+        <div><dt>Pastures</dt><dd>Keep cows, sheep, pigs or chickens for a monthly income.</dd></div>
+  </dl>
+</section>
+<img class="full" src="images/pasture.webp" alt="Cows grazing in a fenced pasture behind the farmhouse and the red barn" width="1800" height="1090" loading="lazy">
+
+<section class="band" id="maps">
+  <h2>Three landscapes to start from</h2>
+  <p class="lead">The game draws a new map each time, and you can ask for others until you like one.</p>
+  <ul class="maps">
+      <li><img src="images/river-bend.webp" alt="Map of River Bend" width="576" height="576" loading="lazy"><h3>River Bend</h3><p>Fertile floodplain. The river gives water, but it can flood.</p><p class="cash">Start with $35,500</p></li>
+      <li><img src="images/foothills.webp" alt="Map of Foothills" width="576" height="576" loading="lazy"><h3>Foothills</h3><p>Wooded land with lakes. More rain, more trees to clear.</p><p class="cash">Start with $41,000</p></li>
+      <li><img src="images/sandy-ridge.webp" alt="Map of Sandy Ridge" width="576" height="576" loading="lazy"><h3>Sandy Ridge</h3><p>Dry, windy, poor soil. For experienced farmers.</p><p class="cash">Start with $47,000</p></li>
+  </ul>
+</section>
+
+<section class="band dots" id="controls">
+  <h2>Controls</h2>
+  <div class="two">
+    <dl class="keys">
+      <div><dt><kbd>Space</kbd></dt><dd>Pause</dd></div>
+      <div><dt><kbd>+ and −</kbd></dt><dd>Speed</dd></div>
+      <div><dt><kbd>1–8</kbd></dt><dd>Tools</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>Full screen</dd></div>
+      <div><dt><kbd>P</kbd></dt><dd>Market</dd></div>
+      <div><dt><kbd>K</kbd></dt><dd>Finance</dd></div>
+      <div><dt><kbd>G</kbd></dt><dd>Machines</dd></div>
+      <div><dt><kbd>M</kbd></dt><dd>Jobs</dd></div>
+      <div><dt><kbd>H</kbd></dt><dd>News</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Back, close</dd></div>
+    </dl>
+    <div class="facts">
+      <p>Drag to move the map, and scroll or pinch to zoom. W A S D and the arrow keys work as well.</p>
+      <p>The game saves by itself, and there are three more slots for your own saves.</p>
+    </div>
+  </div>
+</section>
+<section class="band" id="download">
+  <h2>Download Barázda</h2>
+  <div class="two files">
+    <div><h3>Mac</h3><p>Apple silicon, macOS 13 or later. Open the file and drag Barazda to Applications.</p><a class="btn" href="downloads/Barazda-1.0.0-arm64.dmg" download>Download for Mac</a><small>Version 1.0.0, 127 MB</small></div>
+    <div><h3>Windows</h3><p>64-bit Windows. Unpack the zip file and start Barazda.exe.</p><a class="btn" href="downloads/Barazda-Windows-1.0.0.zip" download>Download for Windows</a><small>Version 1.0.0, 152 MB</small></div>
+  </div>
+  <p class="lead">Your computer may warn you the first time, because the game isn’t signed with a developer certificate. On a Mac, allow it under System Settings, Privacy &amp; Security. On Windows, choose More info, then Run anyway.</p>
+</section>
+</main>
+
+<footer class="band"><p>Barázda 1.0.0</p><p>© Benedek Sebők</p></footer>
+<script>
+{ // görgetéskor a fejléc vékonyabbra vált
+  const bar = document.querySelector('.bar'), thin = () => bar.classList.toggle('thin', scrollY > 24);
+  addEventListener('scroll', thin, { passive: true }); thin();
+}
+</script>
+</body>
+</html>

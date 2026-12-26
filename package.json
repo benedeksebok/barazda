@@ -1,0 +1,77 @@
+{
+  "name": "barazda",
+  "productName": "Barazda",
+  "version": "1.0.0",
+  "description": "A farming simulator set in Hungarian landscapes",
+  "private": true,
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.cjs",
+    "dist:mac": "electron-builder --mac",
+    "dist:mac-app": "electron-builder --mac dir",
+    "dist:win": "electron-builder --win",
+    "dist:win-zip": "electron-builder --win zip --x64"
+  },
+  "build": {
+    "appId": "hu.barazda.game",
+    "copyright": "© Benedek Sebők",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "web/**",
+      "electron/**",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "hu",
+      "en"
+    ],
+    "mac": {
+      "category": "public.app-category.simulation-games",
+      "target": [
+        {
+          "target": "dir"
+        },
+        {
+          "target": "dmg"
+        }
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "icon": "build/icon.png"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "Barazda-Windows-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Barazda-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Barazda-Portable-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,0 +1,47 @@
+Barázda – buildelés
+===================
+
+Node.js 22 vagy újabb kell hozzá. A parancsokat a Barázda mappában futtasd.
+Az eredmény a dist mappába kerül, és felülírja az azonos nevű korábbi csomagokat.
+
+
+macOS (Macen futtasd)
+---------------------
+
+    npm install
+    npm run dist:mac
+
+Eredmény: dist/mac-arm64/Barazda.app és dist/Barazda-1.0.0-arm64.dmg
+(Apple Silicon gépen)
+
+Csak az .app, .dmg nélkül (gyorsabb):
+
+    npm run dist:mac-app
+
+Eredmény: dist/mac-arm64/Barazda.app
+
+
+Windows (Windowson futtasd)
+---------------------------
+
+    npm install
+    npm run dist:win
+
+Eredmény: dist\Barazda-Setup-1.0.0.exe (telepítő)
+          dist\Barazda-Portable-1.0.0.exe (telepítés nélkül futtatható)
+
+
+Windows-csomag Macről
+---------------------
+
+    npm install
+    npm run dist:win-zip
+
+Eredmény: dist/Barazda-Windows-1.0.0.zip, benne a Barazda.exe
+
+
+Megjegyzés
+----------
+
+Az npm install csak első alkalommal kell, vagy ha változtak a függőségek.
+Másik gépre a node_modules és a dist mappát ne másold át.

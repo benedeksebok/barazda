@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Barázda</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="map" aria-label="Map of the farm"></canvas>
+<div id="game" hidden>
+  <header id="hud"></header>
+  <nav id="rail" aria-label="Panels"></nav>
+  <aside id="goal"></aside>
+  <section id="panel" class="card" hidden><div id="panelBody" class="scroll"></div></section>
+  <section id="inspect" class="card" hidden><div id="inspectBody" class="scroll"></div></section>
+  <div id="corner"><canvas id="mini" width="192" height="192" aria-label="Minimap"></canvas><div id="layers" role="group" aria-label="Map layers"></div></div>
+  <div id="palette" class="card" hidden></div>
+  <nav id="dock" aria-label="Tools"></nav>
+  <div id="feed" aria-live="polite"></div>
+</div>
+<div id="menu"></div>
+<script src="js/data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/migrate.js"></script>
+<script src="js/photo.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
