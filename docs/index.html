@@ -141,9 +141,11 @@
 </main>
 
 <footer class="band"><p>Barázda</p><p>© Benedek Sebők</p></footer>
+<a class="up" href="#top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></a>
 <script>
-{ // görgetéskor a fejléc vékonyabbra vált
-  const bar = document.querySelector('.bar'), thin = () => bar.classList.toggle('thin', scrollY > 24);
+{ // görgetéskor a fejléc vékonyabbra vált, lejjebb megjelenik a „lap tetejére” gomb
+  const bar = document.querySelector('.bar'), up = document.querySelector('.up');
+  const thin = () => { bar.classList.toggle('thin', scrollY > 24); up.classList.toggle('on', scrollY > innerHeight * .6); };
   addEventListener('scroll', thin, { passive: true }); thin();
 }
 </script>
