@@ -3,13 +3,14 @@
   const { D, Sim, R, Snd } = root, $ = id => document.getElementById(id);
   let s = null, speed = 1, panel = null, last = 0, uiT = 0, saveT = 0, seenLog = 0, market = 'buza', tipCrop = null, held = false, helpBack = false, overShown = false, clock = 0;
   const SPEEDS = [0, .5, 1.5, 4.5]; // nap / másodperc
+  const ZOOM = 1.35; // kezdő nagyítás, a kerek gomb is erre áll vissza
   const KEY = 'barazda.mentes.', nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }), nf1 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
   const money = D.usd;
   R.money = money;
   const P = { hand: 'M5 3l14 8-6 2-3 6z', arable: 'M3 20c4-8 4-10 5-16M9 20c1-8 2-10 2-16M15 20c-1-8-1-10-1-16M21 20c-4-8-4-10-4-16', pasture: 'M4 21V7l2-3 2 3v14M16 21V7l2-3 2 3v14M2 11h20M2 16h20', road: 'M8 3L4 21M16 3l4 18M12 4v3M12 11v3M12 18v3', tree: 'M12 22v-7M12 2a6 6 0 0 1 5 9 4.500 4.500 0 0 1-3 5h-4a4.500 4.500 0 0 1-3-5 6 6 0 0 1 5-9z', build: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6', land: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', raze: 'M4 20l9-9M11 5l8 8M9 7l4-4 8 8-4 4z',
     market: 'M4 9h16l-1.500 11h-13zM8 9l3-6M16 9l-3-6M10 13v4M14 13v4', money: 'M4 20V10M10 20V4M16 20v-7M22 20H2', gear: 'M7 19a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM18 19a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM4 11V5h7l2 6h6v3M11 16h4.500', jobs: 'M9 6h12M9 12h12M9 18h12M3 6l1.500 1.500L7 5M3 12l1.500 1.500L7 11M3 18h3', log: 'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4',
     sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5', cloud: 'M7 18a4 4 0 0 1 0-8 5.500 5.500 0 0 1 10.500-1A4.500 4.500 0 0 1 17 18z', rain: 'M7 14a4 4 0 0 1 0-8 5.500 5.500 0 0 1 10.500-.5A4 4 0 0 1 17 14zM8 17l-1 3M12.500 17l-1 3M17 17l-1 3', storm: 'M7 13a4 4 0 0 1 0-8 5.500 5.500 0 0 1 10.500-.5A4 4 0 0 1 17 13M13 11l-3 5h4l-3 5', snow: 'M7 13a4 4 0 0 1 0-8 5.500 5.500 0 0 1 10.500-.5A4 4 0 0 1 17 13zM8 17v.01M12 17v.01M16 17v.01M10 21v.01M14 21v.01',
-    pause: 'M8 5v14M16 5v14', menu: 'M4 7h16M4 12h16M4 17h16', snd: 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6', mute: 'M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4', x: 'M6 6l12 12M18 6L6 18', good: 'M4 12l5 5L20 6', bad: 'M12 3l10 18H2zM12 10v5M12 18v.01', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8v.01', goal: 'M5 21V4h13l-3 4 3 4H5' };
+    plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', pause: 'M8 5v14M16 5v14', menu: 'M4 7h16M4 12h16M4 17h16', snd: 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6', mute: 'M4 9v6h4l5 4V5L8 9zM17 10l4 4M21 10l-4 4', x: 'M6 6l12 12M18 6L6 18', good: 'M4 12l5 5L20 6', bad: 'M12 3l10 18H2zM12 10v5M12 18v.01', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8v.01', goal: 'M5 21V4h13l-3 4 3 4H5' };
   const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
   const img = {}, cimg = id => `<img class="cr" src="${img[id] ||= R.icon(id)}" alt="">`, shot = (k, id) => img[k + id] ||= R.shot(k, id);
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -48,6 +49,7 @@
     const g = D.GOALS[s.goal], v = g && Sim.clamp(g.f(s)); set($('goal'), g ? `<b>${g.t}</b>${g.r ? ` <span class="good">+${money(g.r)}</span>` : ''}<br><small>${g.h}</small>${bar(v, 'var(--corn)')}` : ''); $('goal').hidden = !g;
     set($('layers'), [['none', 'Default'], ['water', 'Water'], ['nutr', 'Nutrients'], ['health', 'Condition'], ['weeds', 'Pests']].map(([k, l]) => `<button data-act="layer:${k}" class="${R.layer === k ? 'on' : ''}">${l}</button>`).join(''));
     $('palette').hidden = !buildOpen(); if (buildOpen()) set($('palette'), Object.entries(D.BUILDINGS).filter(([k]) => k !== 'haz').map(([k, b]) => `<button data-act="tool:${k}" class="${R.tool === k ? 'on' : ''}" title="${esc(b.desc)}"><img src="${shot('b', k)}" alt="">${b.name}<br><small>${money(b.cost)}</small></button>`).join('') + `<p>${D.BUILDINGS[R.tool]?.desc || 'Choose a building, then click where it should go.'}</p>`);
+    set($('zoom'), `<button data-act="zoom:1" title="Zoom in" aria-label="Zoom in">${ic('plus')}</button><button class="home" data-act="zoom:0" title="Reset zoom" aria-label="Reset zoom"></button><button data-act="zoom:-1" title="Zoom out" aria-label="Zoom out">${ic('minus')}</button>`);
     R.minimap($('mini'), s);
   }
 
@@ -115,16 +117,16 @@
   // ---------- mentés ----------
   function save(slot, quiet) { if (!s || s.over) return; try { localStorage.setItem(KEY + slot, JSON.stringify(s)); if (!quiet) toast('good', 'Saved.'); } catch { toast('bad', 'Couldn’t save, storage is full.'); } }
   function read(slot) { try { const o = JSON.parse(localStorage.getItem(KEY + slot)); return o && o.v === 1 ? root.migrate(o) : null; } catch { return null; } }
-  function start(state) { s = root.game = state; zoom = null; seenLog = s.log[0] ? s.log[0].id - 1 : 0; panel = null; R.sel = null; R.tool = null; speed = 1; saveT = Math.floor(s.day / 30); overShown = false; helpBack = false; const b = s.buildings[0]; R.cam.z = 1.35; const [x, y] = [b.x + 2, b.y + 3]; R.cam.x = (x - y) * 32; R.cam.y = (x + y) * 16; $('menu').innerHTML = ''; $('game').hidden = false; Snd.init(); draw(); }
+  function start(state) { s = root.game = state; zoom = null; seenLog = s.log[0] ? s.log[0].id - 1 : 0; panel = null; R.sel = null; R.tool = null; speed = 1; saveT = Math.floor(s.day / 30); overShown = false; helpBack = false; const b = s.buildings[0]; R.cam.z = ZOOM; const [x, y] = [b.x + 2, b.y + 3]; R.cam.x = (x - y) * 32; R.cam.y = (x + y) * 16; $('menu').innerHTML = ''; $('game').hidden = false; Snd.init(); draw(); }
 
   // ---------- menü ----------
   let pickMap = 'folyo', seeds = {};
   function menu(over) {
     const slots = ['auto', '1', '2', '3'].map(k => [k, read(k)]), playing = s && !$('game').hidden && !over; for (const m in D.MAPS) seeds[m] ||= Math.floor(Math.random() * 1e9);
-    $('menu').innerHTML = `<div class="sheet"><header>${playing ? `<button class="x" data-act="resume" aria-label="Close">${ic('x')}</button>` : ''}<h1>Barázda</h1><p>${over ? `The bank foreclosed on the farm in year ${Sim.date(s).y}. Start again, and keep a bigger reserve next time.` : 'Turn a small homestead into a thriving farm.'}</p>${btn('help', 'Help')}</header><div class="body">
+    $('menu').innerHTML = `<div class="sheet"><header>${playing ? `<button class="x" data-act="resume" aria-label="Close">${ic('x')}</button>` : ''}<h1>Barázda</h1><p>${over ? `The bank foreclosed on the farm in year ${Sim.date(s).y}. Start again, and keep a bigger reserve next time.` : 'Turn a small homestead into a thriving farm.'}</p><div class="hb">${btn('crops', 'Crop info')}${btn('help', 'Help')}</div></header><div class="body">
       ${playing ? `<div class="row" style="margin-bottom:16px">${btn('resume', 'Continue', { c: 'pri' })}${[1, 2, 3].map(n => btn('save:' + n, `Save to slot ${n}`)).join('')}</div>` : slots[0][1] ? `<div class="row" style="margin-bottom:16px">${btn('load:auto', 'Continue last game', { c: 'pri' })}</div>` : ''}
       ${slots.some(([k, v]) => v) ? `<h3>Saved games</h3><div class="row">${slots.filter(([, v]) => v).map(([k, v]) => btn('load:' + k, `${k === 'auto' ? 'Autosave' : 'Slot ' + k} <small>${D.MAPS[v.map].name}, year ${Sim.date(v).y}, ${money(v.cash)}</small>`)).join('')}</div>` : ''}
-      <h3>New farm</h3><div class="maps">${Object.entries(D.MAPS).map(([k, m]) => `<button data-act="pick:${k}" class="${k === pickMap ? 'on' : ''}"><canvas width="192" height="192" data-map="${k}"></canvas><strong>${m.name}</strong><small>${m.desc}</small><br><small>Starting money: ${money(m.cash)}</small></button>`).join('')}</div><div class="row">${btn('new', 'Start new game', { c: playing || slots[0][1] ? '' : 'pri' })}${btn('reroll', 'Other landscapes')}<span style="margin-left:auto"></span>${btn('fullscreen', 'Full screen', { t: 'F' })}${btn('about', 'About')}</div></div></div>`;
+      <h3>New farm</h3><div class="maps">${Object.entries(D.MAPS).map(([k, m]) => `<button data-act="pick:${k}" class="${k === pickMap ? 'on' : ''}"><canvas width="192" height="192" data-map="${k}"></canvas><strong>${m.name}</strong><small>${m.desc}</small><br><small>Starting money: ${money(m.cash)}</small></button>`).join('')}</div><div class="row">${btn('new', 'Start new game', { c: playing || slots[0][1] ? '' : 'pri' })}${btn('reroll', 'Other landscapes')}${root.shell?.quit ? btn('quit', 'Exit game', { c: 'exit' }) : ''}<span style="margin-left:auto"></span>${btn('fullscreen', 'Full screen', { t: 'F' })}${btn('about', 'About')}</div></div></div>`;
     for (const c of $('menu').querySelectorAll('canvas')) preview(c, c.dataset.map);
   }
   function preview(c, m) { const t = Sim.newGame(m, seeds[m]), k = c.getContext('2d'), n = 4; for (let i = 0; i < D.N * D.N; i++) { const x = i % D.N, y = Math.floor(i / D.N); k.fillStyle = t.road[i] ? '#f0e2bd' : t.bid[i] ? '#c65a3e' : t.terr[i] === 1 ? '#4a93cf' : t.fid[i] ? '#e3bf4f' : t.terr[i] === 2 ? '#4f8a48' : ['#a5bf69', '#94bd60', '#82b957'][Math.min(2, Math.max(0, Math.floor((t.fert[i] - .3) * 5)))]; k.fillRect(x * n, y * n, n, n); } k.strokeStyle = '#fff'; k.lineWidth = 2; k.strokeRect(32, 64, 64, 64); }
@@ -133,7 +135,13 @@
       <p>A year has 360 days. Plow, sow, tend your fields, harvest, then sell at a good price. Machines do the jobs you assign on their own and travel faster on roads.</p>
       <h3>Tips from an old hand</h3><p>Rotate your crops: sowing the same one again lets pests spread. Soybeans and alfalfa put nutrients back into the soil. Prices are low at harvest, so it pays to wait if you have a silo and a cold store. Build a road across water to make a bridge.</p>
       <h3>Keys</h3><div class="keys"><kbd>Space</kbd><span>pause</span><kbd>+ and −</kbd><span>speed</span><kbd>1–8</kbd><span>tools</span><kbd>Esc</kbd><span>back, close</span><kbd>F</kbd><span>full screen on and off</span><kbd>M</kbd><span>market</span><kbd>K</kbd><span>finance</span><kbd>T</kbd><span>machines</span><kbd>J</kbd><span>jobs</span><kbd>N</kbd><span>news</span><kbd>W A S D, arrows</kbd><span>move the map</span></div>
-      <h3>Mouse and trackpad</h3><p>Drag to move the map, scroll or pinch to zoom. While building, drag with the right button to move the map.</p></div></div>`;
+      <h3>Mouse and trackpad</h3><p>Drag to move the map, scroll or pinch to zoom, or use the buttons in the bottom right corner; the round one resets the zoom. While building, drag with the right button to move the map.</p></div></div>`;
+  }
+
+  function crops() { // növényhatározó: a vethető hónapok kiemelve
+    helpBack = true; $('menu').innerHTML = `<div class="sheet" style="width:min(1040px,100%)"><div class="body">${head('Crop info').replace('close', 'back')}
+      <p>The marked months are when you can sow.</p><ul class="crops">${Object.entries(D.CROPS).map(([id, c]) => `<li><img src="${R.icon(id)}" alt=""><div><h3>${c.name}</h3><p>${c.desc}</p><ol aria-label="Sow in ${c.sow.map(m => D.MONTHS[m]).join(', ')}">${D.MONTHS.map((m, i) => `<li${c.sow.includes(i) ? ' class="on"' : ''}>${m[0]}</li>`).join('')}</ol></div></li>`).join('')}</ul></div></div>`;
+    $('menu').scrollTop = 0;
   }
 
   function about() {
@@ -143,9 +151,10 @@
   // ---------- műveletek ----------
   const F = id => Sim.fieldById(s, +id);
   const A = {
-    speed: n => { speed = +n; Snd.play('click'); }, sound: () => Snd.toggle(), menu: () => menu(), resume: () => { $('menu').innerHTML = ''; }, help, about, fullscreen: () => { if (root.shell?.fullscreen) root.shell.fullscreen(); else if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }, back: () => { helpBack = false; menu(s && s.over); },
+    speed: n => { speed = +n; Snd.play('click'); }, sound: () => Snd.toggle(), menu: () => menu(), resume: () => { $('menu').innerHTML = ''; }, help, crops, about, quit: () => root.shell.quit(), fullscreen: () => { if (root.shell?.fullscreen) root.shell.fullscreen(); else if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }, back: () => { helpBack = false; menu(s && s.over); },
     tool: t => { t = t === 'null' ? null : t; R.tool = R.tool === t || (t === 'build' && buildOpen()) ? null : t; R.drag = null; R.cv.classList.toggle('tool', !!R.tool); Snd.play('click'); },
     panel: p => { panel = panel === p ? null : p; $('panelBody').scrollTop = 0; Snd.play('click'); }, layer: l => { R.layer = l; },
+    zoom: d => { zoom = { x: innerWidth / 2, y: innerHeight / 2, left: +d ? push(zoom, d * .35) : Math.log(ZOOM / R.cam.z), v: zoom ? zoom.v : 0 }; Snd.play('click'); }, // a képernyő közepe marad a helyén
     mk: c => { market = c; }, sell: (c, k) => { const r = Sim.sell(s, c, s.stock[c] * k); if (res(r, 'coin')) toast('good', `Sold for ${money(r.v)}.`); },
     accept: id => { const c = s.contracts.find(q => q.id == id); if (c) { c.on = true; Snd.play('place'); } }, deliver: id => { const r = Sim.deliver(s, +id); if (res(r, 'coin')) toast('good', `Delivered for ${money(r.v)}.`); },
     borrow: v => res(Sim.borrow(s, +v), 'coin'), repay: v => res(Sim.repay(s, +v), 'coin'), insure: () => { s.insured = !s.insured; },

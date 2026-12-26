@@ -5,6 +5,7 @@ if (!app.requestSingleInstanceLock()) app.quit(); // két példány felülírná
 let win;
 const fullscreen = () => { if (win) win.setFullScreen(!win.isFullScreen()); };
 ipcMain.on('fullscreen', fullscreen);
+ipcMain.on('quit', () => app.quit()); // az oldal a bezáráskor még elmenti az állást
 function open() {
   win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 980, minHeight: 640, backgroundColor: '#c9dcef', title: 'Barázda', autoHideMenuBar: true, show: false,

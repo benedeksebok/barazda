@@ -2,5 +2,5 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('shell', {
   version: (process.argv.find(a => a.startsWith('--barazda-version=')) || '').split('=')[1] || '',
-  fullscreen: () => ipcRenderer.send('fullscreen'),
+  fullscreen: () => ipcRenderer.send('fullscreen'), quit: () => ipcRenderer.send('quit'),
 });
