@@ -37,7 +37,6 @@ nav .logo{padding-left:0;display:flex;align-items:center;gap:10px;font-weight:70
 .btn{box-shadow:var(--shadow)}
 .files{margin-top:36px;align-items:start}
 .files p{color:var(--mute);margin:4px 0 18px;max-width:34em}
-.files small{display:block;margin-top:10px;font-size:15px;color:var(--mute)}
 #download .lead{margin-top:36px}
 
 /* évszakok */
