@@ -2,9 +2,6 @@
 
 An original farm simulator set in Hungarian landscapes, with a modern interface. It follows the tradition of classic farming games, with its own name, rules, graphics and sounds. It contains no code or graphics from any other game. The images are pre-rendered from original 3D scenes (made in Blender, partly with CC0 materials from Poly Haven); the sounds are generated in code at runtime.
 
-[Download for macOS and Windows (.dmg and .zip)](https://github.com/benedeksebok/barazda/releases)
-
-
 ## Screenshots
 
 ![Start screen with saved games and the available landscapes](screenshots/Barazda%20screenshot%2000.png)
@@ -24,10 +21,10 @@ Requires [Node.js](https://nodejs.org) 22 or later.
 
 | Command | Run it on | Output in the `dist` folder |
 |---|---|---|
-| `npm run dist:mac` | Mac | `mac-arm64/Barazda.app` and a `.dmg` |
+| `npm run dist:mac` | Mac | `mac-arm64/Barazda.app` and `Barazda-arm64.dmg` |
 | `npm run dist:mac-app` | Mac | `mac-arm64/Barazda.app` only |
-| `npm run dist:win` | Windows | `Barazda-Setup-….exe` (installer) and `Barazda-Portable-….exe` |
-| `npm run dist:win-zip` | Mac or Windows | `Barazda-Windows-….zip`, containing `Barazda.exe` |
+| `npm run dist:win` | Windows | `Barazda-Setup.exe` (installer) and `Barazda-Portable.exe` |
+| `npm run dist:win-zip` | Mac or Windows | `Barazda-Windows.zip`, containing `Barazda.exe` |
 
 Don't copy the `node_modules` and `dist` folders to another computer; run a fresh `npm install` there instead. The installer builder (`makensis`) is an Intel program, so on Apple Silicon Macs `dist:win` only works with Rosetta.
 

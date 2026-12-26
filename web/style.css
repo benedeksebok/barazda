@@ -76,4 +76,4 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{padding:5px 0;border
 @media(prefers-reduced-motion:reduce){#feed button{animation:none}}
 @media(max-width:1300px){#feed{bottom:92px;width:270px}}
 @media(max-height:760px){#menu{place-items:start center}}
-.sheet header{position:relative}.sheet header .x{position:absolute;top:16px;right:16px;color:#fff}
+.sheet header{position:relative}.sheet header .x{position:absolute;top:16px;right:16px;color:#fff}.sheet header .btn{position:absolute;right:16px;bottom:14px;background:var(--bg)}.sheet header .btn:hover{background:var(--hover)}.sheet header:has(.btn) p{padding-right:80px}

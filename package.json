@@ -41,7 +41,8 @@
       ],
       "identity": "-",
       "hardenedRuntime": false,
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "artifactName": "Barazda-${arch}.${ext}"
     },
     "win": {
       "target": [
@@ -59,15 +60,15 @@
         }
       ],
       "icon": "build/icon.png",
-      "artifactName": "Barazda-Windows-${version}.${ext}"
+      "artifactName": "Barazda-Windows.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "Barazda-Setup-${version}.${ext}"
+      "artifactName": "Barazda-Setup.${ext}"
     },
     "portable": {
-      "artifactName": "Barazda-Portable-${version}.${ext}"
+      "artifactName": "Barazda-Portable.${ext}"
     }
   },
   "devDependencies": {

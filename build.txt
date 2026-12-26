@@ -11,7 +11,7 @@ macOS (Macen futtasd)
     npm install
     npm run dist:mac
 
-Eredmény: dist/mac-arm64/Barazda.app és dist/Barazda-1.0.0-arm64.dmg
+Eredmény: dist/mac-arm64/Barazda.app és dist/Barazda-arm64.dmg
 (Apple Silicon gépen)
 
 Csak az .app, .dmg nélkül (gyorsabb):
@@ -27,8 +27,8 @@ Windows (Windowson futtasd)
     npm install
     npm run dist:win
 
-Eredmény: dist\Barazda-Setup-1.0.0.exe (telepítő)
-          dist\Barazda-Portable-1.0.0.exe (telepítés nélkül futtatható)
+Eredmény: dist\Barazda-Setup.exe (telepítő)
+          dist\Barazda-Portable.exe (telepítés nélkül futtatható)
 
 
 Windows-csomag Macről
@@ -37,7 +37,7 @@ Windows-csomag Macről
     npm install
     npm run dist:win-zip
 
-Eredmény: dist/Barazda-Windows-1.0.0.zip, benne a Barazda.exe
+Eredmény: dist/Barazda-Windows.zip, benne a Barazda.exe
 
 
 Megjegyzés

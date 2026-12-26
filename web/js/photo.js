@@ -148,7 +148,7 @@
 
   // --- kirajzolás ---
   // Minden cellának van egy kis felbontású, mindig kész képe (lo); a nagyításhoz való éles kép (hi) képkockánként egyesével készül el, így mozgatás közben nincs akadás.
-  // Nagyítás és görgetés közben (busy) ritkábban készül új kép, hogy lassabb vagy leterhelt gépen is sima maradjon.
+  // Nagyítás és görgetés közben (busy) nem készül új kép, csak utána, hogy lassabb vagy leterhelt gépen is sima maradjon.
   let tick = 0, live = [], last = null;
   P.ground = (g, S, cam, W, H, dpr, m, snow, shown) => {
     const z = cam.z * dpr, dens = z <= 1.05 ? 1 : z <= 2.05 ? 2 : 3, ice = m < 2 && snow > .5, env = m * 1000 + (ice ? 500 : 0) + shown; tick++;
@@ -160,7 +160,7 @@
       if (on) { live.push(c); if (!c.lo || fresh) build(c, S, m, ice, 1, shown); if (dens > 1 && c.hi && c.hi.sig !== c.sig) want(c, dens, 0); else if (c.lo.sig !== c.sig) want(c, 1, 1); else if (dens > 1 && (!c.hi || c.hi.dens < dens)) want(c, dens, 2); }
       else { if (c.hi && c.hi.dens === 3) c.hi = null; if (!c.lo || c.lo.sig !== c.sig) want(c, 1, 3); }
     });
-    if (job && (!P.busy || tick % 10 === 0)) build(job[0], S, m, ice, job[1], shown);
+    if (job && !P.busy) build(job[0], S, m, ice, job[1], shown);
     P.stamp(g, 'base', 1);
   };
   const pick = (c, z) => { const h = c.hi, ok = h && (h.sig === c.sig || c.lo.sig !== c.sig); return ok && z > 1.05 ? h.cv : c.lo.cv; };

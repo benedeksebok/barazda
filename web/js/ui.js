@@ -121,8 +121,8 @@
   let pickMap = 'folyo', seeds = {};
   function menu(over) {
     const slots = ['auto', '1', '2', '3'].map(k => [k, read(k)]), playing = s && !$('game').hidden && !over; for (const m in D.MAPS) seeds[m] ||= Math.floor(Math.random() * 1e9);
-    $('menu').innerHTML = `<div class="sheet"><header>${playing ? `<button class="x" data-act="resume" aria-label="Close">${ic('x')}</button>` : ''}<h1>Barázda</h1><p>${over ? `The bank foreclosed on the farm in year ${Sim.date(s).y}. Start again, and keep a bigger reserve next time.` : 'Turn a small homestead into a thriving farm.'}</p></header><div class="body">
-      ${playing ? `<div class="row" style="margin-bottom:16px">${btn('resume', 'Continue', { c: 'pri' })}${[1, 2, 3].map(n => btn('save:' + n, `Save to slot ${n}`)).join('')}${btn('help', 'Help')}</div>` : slots[0][1] ? `<div class="row" style="margin-bottom:16px">${btn('load:auto', 'Continue last game', { c: 'pri' })}${btn('help', 'Help')}</div>` : ''}
+    $('menu').innerHTML = `<div class="sheet"><header>${playing ? `<button class="x" data-act="resume" aria-label="Close">${ic('x')}</button>` : ''}<h1>Barázda</h1><p>${over ? `The bank foreclosed on the farm in year ${Sim.date(s).y}. Start again, and keep a bigger reserve next time.` : 'Turn a small homestead into a thriving farm.'}</p>${btn('help', 'Help')}</header><div class="body">
+      ${playing ? `<div class="row" style="margin-bottom:16px">${btn('resume', 'Continue', { c: 'pri' })}${[1, 2, 3].map(n => btn('save:' + n, `Save to slot ${n}`)).join('')}</div>` : slots[0][1] ? `<div class="row" style="margin-bottom:16px">${btn('load:auto', 'Continue last game', { c: 'pri' })}</div>` : ''}
       ${slots.some(([k, v]) => v) ? `<h3>Saved games</h3><div class="row">${slots.filter(([, v]) => v).map(([k, v]) => btn('load:' + k, `${k === 'auto' ? 'Autosave' : 'Slot ' + k} <small>${D.MAPS[v.map].name}, year ${Sim.date(v).y}, ${money(v.cash)}</small>`)).join('')}</div>` : ''}
       <h3>New farm</h3><div class="maps">${Object.entries(D.MAPS).map(([k, m]) => `<button data-act="pick:${k}" class="${k === pickMap ? 'on' : ''}"><canvas width="192" height="192" data-map="${k}"></canvas><strong>${m.name}</strong><small>${m.desc}</small><br><small>Starting money: ${money(m.cash)}</small></button>`).join('')}</div><div class="row">${btn('new', 'Start new game', { c: playing || slots[0][1] ? '' : 'pri' })}${btn('reroll', 'Other landscapes')}<span style="margin-left:auto"></span>${btn('fullscreen', 'Full screen', { t: 'F' })}${btn('about', 'About')}</div></div></div>`;
     for (const c of $('menu').querySelectorAll('canvas')) preview(c, c.dataset.map);
@@ -132,7 +132,7 @@
     helpBack = true; $('menu').innerHTML = `<div class="sheet help" style="width:min(720px,100%)"><div class="body">${head('Help').replace('close', 'back')}
       <p>A year has 360 days. Plow, sow, tend your fields, harvest, then sell at a good price. Machines do the jobs you assign on their own and travel faster on roads.</p>
       <h3>Tips from an old hand</h3><p>Rotate your crops: sowing the same one again lets pests spread. Soybeans and alfalfa put nutrients back into the soil. Prices are low at harvest, so it pays to wait if you have a silo and a cold store. Build a road across water to make a bridge.</p>
-      <h3>Keys</h3><div class="keys"><kbd>Space</kbd><span>pause</span><kbd>+ and −</kbd><span>speed</span><kbd>1–8</kbd><span>tools</span><kbd>Esc</kbd><span>back, close</span><kbd>F</kbd><span>full screen on and off</span><kbd>P</kbd><span>market</span><kbd>K</kbd><span>finance</span><kbd>G</kbd><span>machines</span><kbd>M</kbd><span>jobs</span><kbd>H</kbd><span>news</span><kbd>W A S D, arrows</kbd><span>move the map</span></div>
+      <h3>Keys</h3><div class="keys"><kbd>Space</kbd><span>pause</span><kbd>+ and −</kbd><span>speed</span><kbd>1–8</kbd><span>tools</span><kbd>Esc</kbd><span>back, close</span><kbd>F</kbd><span>full screen on and off</span><kbd>M</kbd><span>market</span><kbd>K</kbd><span>finance</span><kbd>T</kbd><span>machines</span><kbd>J</kbd><span>jobs</span><kbd>N</kbd><span>news</span><kbd>W A S D, arrows</kbd><span>move the map</span></div>
       <h3>Mouse and trackpad</h3><p>Drag to move the map, scroll or pinch to zoom. While building, drag with the right button to move the map.</p></div></div>`;
   }
 
@@ -199,15 +199,34 @@
     draw();
   });
   cv.addEventListener('pointercancel', drop); cv.addEventListener('lostpointercapture', () => { if (pan) drop(); }); cv.addEventListener('pointerleave', () => { if (!pan) R.hover = null; }); addEventListener('contextmenu', e => e.preventDefault());
-  // passzív figyelő: blokkoló esetén a panelek görgetése is minden képkockánál a rajzolásra várna
-  // Az egérgörgő rovátkánként nagyot lép, ezért a nagyítás több képkockán át, siklva éri el a célt; a csippentés eleve folyamatos.
-  let zoom = null;
+  // Az egérgörgő rovátkánként nagyot lép. Rugó viszi a célhoz a nagyítást és a paneleket: a sebesség folytonos marad, így az egymást követő rovátkák egyetlen mozgássá olvadnak.
+  // m.left a hátralévő út, m.v a sebesség; visszaadja az ebben a képkockában megteendő utat (kritikusan csillapított rugó pontos megoldása, a képfrissítéstől független).
+  function spring(m, dt, eps) {
+    const w = 14, e = Math.exp(-w * dt), c = w * m.left - m.v, left = (m.left + c * dt) * e, k = m.left - left; m.v = w * left - c * e; m.left = left;
+    if (Math.abs(left) < eps && Math.abs(m.v) < eps * w) { m.left = m.v = 0; return k + left; } return k;
+  }
+  const push = (m, d) => (m && m.left * d > 0 ? m.left : 0) + d; // irányváltáskor a maradék út elvész
+  let zoom = null, roll = null;
+  // a térképen passzív figyelő: blokkoló esetén a böngésző minden képkockánál a rajzolásra várna
   cv.addEventListener('wheel', e => {
     if (!s) return; const d = Math.max(-120, Math.min(120, e.deltaMode ? e.deltaY * 30 : e.deltaY)); wheelT = performance.now();
     if (e.ctrlKey) { zoom = null; R.zoomAt(e.clientX, e.clientY, Math.exp(-d * .012)); return; }
-    zoom = { x: e.clientX, y: e.clientY, left: Math.max(-1.2, Math.min(1.2, (zoom ? zoom.left : 0) - d * .0022)) };
+    if (d) zoom = { x: e.clientX, y: e.clientY, left: Math.max(-1.2, Math.min(1.2, push(zoom, -d * .0022))), v: zoom ? zoom.v : 0 };
   }, { passive: true });
-  function glide(dt) { if (!zoom) return; const z = R.cam.z, k = Math.abs(zoom.left) < .002 ? zoom.left : zoom.left * (1 - Math.exp(-dt * 16)); R.zoomAt(zoom.x, zoom.y, Math.exp(k)); zoom.left -= k; if (!zoom.left || Math.abs(R.cam.z - z) < 1e-6) zoom = null; }
+  function glide(dt) { if (!zoom || !dt) return; const z = R.cam.z, k = spring(zoom, dt, .0005); R.zoomAt(zoom.x, zoom.y, Math.exp(k)); if (!zoom.left || k && Math.abs(R.cam.z - z) < 1e-9) zoom = null; }
+  // Panelek: csak az egérgörgőt simítjuk, a trackpad a rendszer saját, eleve folyamatos görgetésénél marad.
+  // Az egér első lépése tört szám (macOS) vagy nagy ugrás (Windows), a trackpadé kis egész; a mozdulat végéig az első esemény dönt.
+  let mouse = false, panelT = -1e9;
+  for (const id of ['panelBody', 'inspectBody', 'menu']) $(id).addEventListener('wheel', e => {
+    const el = e.currentTarget, now = performance.now(), d = e.deltaMode ? e.deltaY * 30 : e.deltaY; if (now - panelT > 200 && !(roll && roll.el === el)) mouse = false; panelT = wheelT = now;
+    if (e.ctrlKey || !d || !e.cancelable) return; if (!Number.isInteger(d) || Math.abs(d) >= 40) mouse = true; if (!mouse) { roll = null; return; }
+    e.preventDefault(); const m = roll && roll.el === el ? roll : null, at = m ? m.at : el.scrollTop, max = el.scrollHeight - el.clientHeight;
+    roll = { el, at, left: Math.max(-at, Math.min(max - at, push(m, d))), v: m ? m.v : 0 };
+  }, { passive: false });
+  function glidePanel(dt) {
+    if (!roll || !dt) return; const { el } = roll; if (Math.abs(el.scrollTop - roll.at) > 2) { roll = null; return; } // közben más görgette, például panelváltás
+    roll.at = Math.max(0, Math.min(el.scrollHeight - el.clientHeight, roll.at + spring(roll, dt, .3))); el.scrollTop = roll.at; if (!roll.left) roll = null;
+  }
   const mini = e => { if (!s || !(e.buttons & 1)) return; const r = $('mini').getBoundingClientRect(); R.flyTo((e.clientX - r.left) / r.width * D.N, (e.clientY - r.top) / r.height * D.N); }; $('mini').addEventListener('pointerdown', mini); $('mini').addEventListener('pointermove', mini);
 
   // ---------- billentyűzet ----------
@@ -220,14 +239,15 @@
     else if (k === '+' || k === '=') speed = Math.min(3, speed + 1); else if (k === '-') speed = Math.max(0, speed - 1);
     else if (/^[1-8]$/.test(k)) A.tool(String(TOOLS[k - 1][0]));
     else if (k === 'escape') { if (R.drag) { R.drag = null; pan = null; } else if (R.tool) A.tool('null'); else if (R.sel) R.sel = null; else if (panel) panel = null; else menu(); }
-    else { const p = { p: 'market', k: 'money', g: 'gear', m: 'jobs', h: 'log' }[k]; if (p) A.panel(p); else keys.add(k); }
+    else { const p = { m: 'market', k: 'money', t: 'gear', j: 'jobs', n: 'log' }[k]; if (p) A.panel(p); else keys.add(k); }
     draw();
   });
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
 
   // ---------- fő ciklus ----------
+  const BUSY = 400; // ms; ennyi szünet után számít befejezettnek a görgetés, hogy lassú rovátkák közé se essen nehéz munka
   let scrollT = -1e9, wheelT = -1e9; document.addEventListener('scroll', () => { scrollT = performance.now(); }, true);
-  const scrolling = () => performance.now() - scrollT < 180;
+  const scrolling = () => !!roll || performance.now() - scrollT < BUSY;
   function draw(auto) { if (!s || $('game').hidden) return; uiT = 0; hud(); if (auto === true && scrolling()) return; // görgetés közben a panelek várnak
     $('panel').hidden = !panel; if (panel) set($('panelBody'), PANEL[panel]()); inspect(); }
   function engines() { // a képernyő közepéhez legközelebbi járó gépek hangereje és iránya
@@ -237,14 +257,14 @@
   }
   let demo = null;
   function loop(t) {
-    const dt = Math.min(.1, (t - last) / 1000 || 0); last = t; clock += dt; const open = !!$('menu').innerHTML;
+    const dt = Math.min(.1, (t - last) / 1000 || 0); last = t; clock += dt; const open = !!$('menu').innerHTML; glidePanel(dt);
     if (s && !$('game').hidden) {
       if (!open && speed && !s.over) { let d = dt * SPEEDS[speed]; while (d > 0) { const h = Math.min(.1, d); Sim.step(s, h); d -= h; } }
       if (!open) { const v = 700 * dt / R.cam.z, m = (a, b) => keys.has(a) || keys.has(b); if (m('w', 'arrowup')) R.cam.y -= v; if (m('s', 'arrowdown')) R.cam.y += v; if (m('a', 'arrowleft')) R.cam.x -= v; if (m('d', 'arrowright')) R.cam.x += v; if (keys.size) { R.fly = null; R.clampCam(); } }
-      glide(dt); Photo.busy = !!zoom || performance.now() - Math.max(scrollT, wheelT) < 180;
+      glide(dt); Photo.busy = !!zoom || !!roll || performance.now() - Math.max(scrollT, wheelT) < BUSY;
       const run = !!speed && !open && !s.over; R.frame(s, speed || open ? dt : dt * .4, run ? 1 : 0); pumpLog(); Snd.ambient(s, Sim.date(s).m, clock, run ? engines() : null);
       if ((uiT += dt) > .25) draw(true);
-      if (Math.floor(s.day / 30) !== saveT) { saveT = Math.floor(s.day / 30); save('auto', true); }
+      if (!Photo.busy && Math.floor(s.day / 30) !== saveT) { saveT = Math.floor(s.day / 30); save('auto', true); }
       if (s.over && !overShown) { overShown = true; localStorage.removeItem(KEY + 'auto'); menu(true); }
     } else { if (!demo) { demo = Sim.newGame('folyo', 11); for (let i = 0; i < 110; i++) Sim.step(demo, 1); R.cam.x = -300; R.cam.y = 660; R.cam.z = 1.5; } R.frame(demo, dt); }
     requestAnimationFrame(loop);
