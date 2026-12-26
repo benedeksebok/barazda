@@ -62,7 +62,7 @@
         `<div class="item">${cimg(market)}<div class="grow"><b>${D.CROPS[market].name}</b><br><small>In stock: ${nf1.format(st)} t</small></div><div style="text-align:right"><span class="big num">${money(p)}</span> <small>per t</small><br><small class="${ch >= 0 ? 'good' : 'badc'}">${ch >= 0 ? '+' : ''}${nf1.format(ch)}% in a month</small></div></div>${priceChart(h)}
         <div class="row" style="margin:8px 0 14px">${[.25, .5, 1].map(k => btn(`sell:${market}:${k}`, k === 1 ? 'Sell all' : `Sell ${k * 100}%`, { off: st <= 0, c: k === 1 ? 'pri' : '' })).join('')}</div>` +
         meter('Dry storage', Sim.used(s, 'dry') / c.dry, `${nf.format(Sim.used(s, 'dry'))}/${c.dry} t`, 'var(--corn)') + meter('Cold storage', Sim.used(s, 'cool') / c.cool, `${nf.format(Sim.used(s, 'cool'))}/${c.cool} t`, 'var(--sky)') +
-        `<h3>Crops</h3><div class="pick">${Object.keys(D.CROPS).map(id => `<button data-act="mk:${id}" class="${id === market ? 'now' : ''}"><img src="${img[id] ||= R.icon(id)}" alt="">${D.CROPS[id].name}<br><small class="num">${money(Sim.price(s, id))}${s.stock[id] > 0 ? ` · ${nf.format(s.stock[id])} t` : ''}</small></button>`).join('')}</div>`;
+        `<h3>Crops</h3><div class="pick">${Object.keys(D.CROPS).map(id => `<button data-act="mk:${id}" class="${s.stock[id] > 0 ? 'have' : ''}${id === market ? ' now' : ''}"><img src="${img[id] ||= R.icon(id)}" alt="">${D.CROPS[id].name}<br><small class="num">${money(Sim.price(s, id))}${s.stock[id] > 0 ? ` · ${nf.format(s.stock[id])} t` : ''}</small></button>`).join('')}</div>`;
     },
     money() {
       const lim = Sim.creditLimit(s), y = {}; for (const b of [...s.books.slice(-11).map(b => b.cats), s.ledger]) for (const k in b) y[k] = (y[k] || 0) + b[k]; const rows = Object.entries(y).sort((a, b) => b[1] - a[1]), sum = rows.reduce((a, r) => a + r[1], 0), top = Math.max(1, ...rows.map(r => Math.abs(r[1])));
@@ -258,7 +258,9 @@
   let scrollT = -1e9, wheelT = -1e9; document.addEventListener('scroll', () => { scrollT = performance.now(); }, true);
   const scrolling = () => !!roll || performance.now() - scrollT < BUSY;
   function draw(auto) { if (!s || $('game').hidden) return; uiT = 0; hud(); if (auto === true && scrolling()) return; // görgetés közben a panelek várnak
-    $('panel').hidden = !panel; if (panel) set($('panelBody'), PANEL[panel]()); inspect(); }
+    $('panel').hidden = !panel; $('panel').classList.toggle('tall', panel === 'market'); if (panel) set($('panelBody'), PANEL[panel]());
+    $('corner').style.visibility = panel === 'market' && $('panel').getBoundingClientRect().bottom > $('corner').getBoundingClientRect().top - 8 ? 'hidden' : ''; // a magas piacpanel a minitérkép helyére is lenyúlhat
+    inspect(); }
   function engines() { // a képernyő közepéhez legközelebbi járó gépek hangereje és iránya
     const e = { traktor: [0, 0], kombajn: [0, 0] };
     for (const v of s.vehicles) if (v.st !== 'park') { const [x, y] = R.toScreen(v.x + .5, v.y + .5), dx = (x - innerWidth / 2) / innerWidth, dy = (y - innerHeight / 2) / innerHeight, k = D.VEHICLES[v.type].kind, l = Math.max(0, 1 - Math.hypot(dx, dy) * 1.15) * Math.min(1, R.cam.z / 1.6); if (l > e[k][0]) e[k] = [l, Math.max(-.7, Math.min(.7, dx * 1.6)), v.st === 'work']; }

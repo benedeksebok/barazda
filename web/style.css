@@ -28,6 +28,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 #rail button:hover{background:var(--soft)}#rail button.on{background:var(--sel);color:#fff}
 #rail em{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#c93a2b;color:#fff;font:700 11.5px/19px var(--font);text-align:center}
 #panel{left:86px;top:70px;width:392px;max-height:calc(100vh - 236px)}
+#panel.tall{max-height:calc(100vh - 168px)}/* az eszköztár fölött ér véget, széles ablakban mellette lefut az aljáig */
+@media(min-width:1620px){#panel.tall{max-height:calc(100vh - 84px)}}
 #inspect{right:12px;top:70px;width:328px;max-height:calc(100vh - 216px)}
 /* a görgethető rész szögletes és a kerek sarkokon belül marad: lekerekített elemet a Chromium csak a fő szálon görget, ami szaggat */
 #panel,#inspect{display:flex;flex-direction:column;padding:14px 0}.scroll{overflow:auto;min-height:0;padding:2px 18px 4px;background:var(--bg);scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
@@ -60,7 +62,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .meter .bar u{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
 .list>div,.item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.list>div:first-child{border-top:0}.grow{flex:1;min-width:0}
 .cr{width:32px;height:32px;flex:none}
-.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.pick button{padding:5px 2px;font-size:11.5px;font-weight:600;text-align:center;line-height:1.2;background:var(--soft)}.pick button:hover{background:var(--hover)}.pick button.now{box-shadow:inset 0 0 0 2px var(--green)}.pick img{width:34px;height:34px;display:block;margin:0 auto 1px}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.pick button{padding:5px 2px;font-size:11.5px;font-weight:600;text-align:center;line-height:1.2;background:var(--soft)}.pick button:hover{background:var(--hover)}.pick button.now{box-shadow:inset 0 0 0 2px var(--green)}.pick button.have{background:var(--corn);color:#1d3022}.pick button.have small{color:#1d3022}.pick button.have:hover{background:#ffc64d}.pick button.have.now{box-shadow:inset 0 0 0 2px var(--corn),inset 0 0 0 4px #1d3022}
+.pick img{width:34px;height:34px;display:block;margin:0 auto 1px}
 .sown{display:block;width:max-content;margin:3px auto 0;padding:1px 6px;border-radius:8px;background:var(--corn);color:#1d3022;font-size:10px;font-weight:700;line-height:1.35}
 .tip{min-height:72px;margin-top:6px;font-size:12.5px;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 4px;border-radius:16px;background:var(--soft);font-size:12.5px;font-weight:600}.chip img{width:22px;height:22px}.chip:hover{text-decoration:line-through}

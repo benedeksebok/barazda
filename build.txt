@@ -40,6 +40,19 @@ Windows-csomag Macről
 Eredmény: dist/Barazda-Windows.zip, benne a Barazda.exe
 
 
+Forráscsomag a GitHub repositoryhoz (Macen futtasd)
+---------------------------------------------------
+
+    mkdir -p dist
+    rm -f dist/Barazda-GitHub.zip
+    zip -rqX dist/Barazda-GitHub.zip build.txt .gitignore README.md package.json package-lock.json build docs electron grafika screenshots web -x "*.DS_Store"
+
+Eredmény: dist/Barazda-GitHub.zip
+A zip tartalmát kicsomagolva kell feltölteni. A .gitignore rejtett fájl,
+a Finderben a Cmd+Shift+. billentyűkkel jeleníthető meg.
+Ha új fájl vagy mappa kerül a projekt gyökerébe, a zip sorába is fel kell venni.
+
+
 Megjegyzés
 ----------
 

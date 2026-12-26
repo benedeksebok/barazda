@@ -44,5 +44,3 @@ The packages are not signed with a developer certificate. Windows SmartScreen ma
 - `web/js/audio.js`: sounds
 - `web/js/migrate.js`: converts old Hungarian-language saves to English
 - `electron/main.cjs`: the desktop window
-
-Tests: `npm test`. Economic balance analysis: `node test/balance.cjs folyo`
