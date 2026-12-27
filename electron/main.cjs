@@ -2,6 +2,8 @@ const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
 const path = require('node:path');
 
 if (!app.requestSingleInstanceLock()) app.quit(); // két példány felülírná egymás mentését
+// Teljes képernyőn a macOS rétegei (overlay) miatt a képkockák egy része késve jelent meg, és szaggatott a görgetés; ablakban nem.
+if (process.platform === 'darwin') app.commandLine.appendSwitch('disable-mac-overlays');
 let win, typing = false, hu = false;
 const fullscreen = () => { if (win) win.setFullScreen(!win.isFullScreen()); };
 ipcMain.on('fullscreen', fullscreen);

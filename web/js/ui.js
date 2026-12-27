@@ -302,11 +302,12 @@
   }, { passive: true });
   function glide(dt) { if (!zoom || !dt) return; const z = R.cam.z, k = spring(zoom, dt, .0005); R.zoomAt(zoom.x, zoom.y, Math.exp(k)); if (!zoom.left || k && Math.abs(R.cam.z - z) < 1e-9) zoom = null; }
   // Panelek: csak az egérgörgőt simítjuk, a trackpad a rendszer saját, eleve folyamatos görgetésénél marad.
-  // Az egér első lépése tört szám (macOS) vagy nagy ugrás (Windows), a trackpadé kis egész; a mozdulat végéig az első esemény dönt.
+  // A trackpad mindig egész képpontokat küld. Az egér lépése tört szám vagy 40 többszöröse (macOS), illetve a wheelDelta nem a háromszorosa (Windows).
+  // A nagyságról csak a mozdulat első eseménye dönt: ha menet közben váltana, a gyors trackpad-mozdulat megakadna.
   let mouse = false, panelT = -1e9;
   for (const id of ['panelBody', 'inspectBody', 'goodsBody', 'menu']) $(id).addEventListener('wheel', e => {
-    const el = e.currentTarget, now = performance.now(), d = e.deltaMode ? e.deltaY * 30 : e.deltaY; if (now - panelT > 200 && !(roll && roll.el === el)) mouse = false; panelT = wheelT = now;
-    if (e.ctrlKey || !d || !e.cancelable) return; if (!Number.isInteger(d) || Math.abs(d) >= 40) mouse = true; if (!mouse) { roll = null; return; }
+    const el = e.currentTarget, now = performance.now(), d = e.deltaMode ? e.deltaY * 30 : e.deltaY; if (d && now - panelT > 200 && !(roll && roll.el === el)) mouse = d % 40 === 0 || !!e.wheelDeltaY && e.wheelDeltaY !== -3 * e.deltaY; if (d) panelT = now; wheelT = now;
+    if (e.ctrlKey || !d || !e.cancelable) return; if (!Number.isInteger(d)) mouse = true; if (!mouse) { roll = null; return; }
     e.preventDefault(); const m = roll && roll.el === el ? roll : null, at = m ? m.at : el.scrollTop, max = el.scrollHeight - el.clientHeight;
     roll = { el, at, left: Math.max(-at, Math.min(max - at, push(m, d))), v: m ? m.v : 0 };
   }, { passive: false });
@@ -345,14 +346,17 @@
     for (const v of s.vehicles) if (v.st !== 'park' && !(v.hold > 0)) { const [x, y] = R.toScreen(v.x + .5, v.y + .5), dx = (x - innerWidth / 2) / innerWidth, dy = (y - innerHeight / 2) / innerHeight, k = D.VEHICLES[v.type].kind, l = Math.max(0, 1 - Math.hypot(dx, dy) * 1.15) * Math.min(1, R.cam.z / 1.6); if (l > e[k][0]) e[k] = [l, Math.max(-.7, Math.min(.7, dx * 1.6)), v.st === 'work']; }
     return e;
   }
+  // Az egérgörgős simítás a térképpel közös szálon fut: ha a térkép miatt akadozna, a térkép képe a görgetés végéig áll (a játék közben halad).
+  let slow = 0, heavyT = -1e9;
+  function yields(ms) { slow = roll && ms > 21 ? slow + 1 : 0; if (slow > 1) heavyT = performance.now(); return !!roll && performance.now() - heavyT < 3000; }
   let demo = null;
   function loop(t) {
-    const dt = Math.min(.1, (t - last) / 1000 || 0); last = t; clock += dt; const open = !!$('menu').innerHTML; glidePanel(dt);
+    const dt = Math.min(.1, (t - last) / 1000 || 0), still = yields(t - last); last = t; clock += dt; const open = !!$('menu').innerHTML; glidePanel(dt);
     if (s && !$('game').hidden) {
       if (!open && speed && !s.over) { let d = dt * SPEEDS[speed]; while (d > 0) { const h = Math.min(.1, d); Sim.step(s, h); d -= h; } }
       if (!open) { const v = 700 * dt / R.cam.z, m = (a, b) => keys.has(a) || keys.has(b); if (m('w', 'arrowup')) R.cam.y -= v; if (m('s', 'arrowdown')) R.cam.y += v; if (m('a', 'arrowleft')) R.cam.x -= v; if (m('d', 'arrowright')) R.cam.x += v; if (keys.size) { R.fly = null; R.clampCam(); } }
       glide(dt); Photo.busy = !!zoom || !!roll || performance.now() - Math.max(scrollT, wheelT) < BUSY;
-      const run = !!speed && !open && !s.over; R.frame(s, speed || open ? dt : dt * .4, run ? 1 : 0); pumpLog(); Snd.ambient(s, Sim.date(s).m, clock, run ? engines() : null);
+      const run = !!speed && !open && !s.over; if (!still) R.frame(s, speed || open ? dt : dt * .4, run ? 1 : 0); pumpLog(); Snd.ambient(s, Sim.date(s).m, clock, run ? engines() : null);
       if ((uiT += dt) > .25) draw(true);
       if (!Photo.busy && Math.floor(s.day / 30) !== saveT) { saveT = Math.floor(s.day / 30); save('auto', true); }
       if (s.over && !overShown) { overShown = true; localStorage.setItem(KEY + 'auto', 'null'); menu(true); }

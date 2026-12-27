@@ -31,6 +31,9 @@
     ],
     "mac": {
       "category": "public.app-category.simulation-games",
+      "extendInfo": {
+        "LSSupportsGameMode": false
+      },
       "target": [
         {
           "target": "dir"
