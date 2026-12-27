@@ -2,9 +2,11 @@ const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
 const path = require('node:path');
 
 if (!app.requestSingleInstanceLock()) app.quit(); // két példány felülírná egymás mentését
-let win;
+let win, typing = false, hu = false;
 const fullscreen = () => { if (win) win.setFullScreen(!win.isFullScreen()); };
 ipcMain.on('fullscreen', fullscreen);
+ipcMain.on('typing', (e, on) => { typing = on; if (win) win.webContents.setIgnoreMenuShortcuts(on); });
+ipcMain.on('lang', (e, l) => { hu = l === 'hu'; menu(); });
 ipcMain.on('quit', () => app.quit()); // az oldal a bezáráskor még elmenti az állást
 function open() {
   win = new BrowserWindow({
@@ -12,7 +14,7 @@ function open() {
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, 'preload.cjs'), additionalArguments: ['--barazda-version=' + app.getVersion()] },
   });
   win.webContents.on('before-input-event', (e, i) => { // F (Macen Fn+F és Ctrl+Cmd+F is): teljes képernyő be és ki, a menüben is
-    if (i.type !== 'keyDown' || i.key.toLowerCase() !== 'f' || i.alt || i.meta !== i.control || i.meta && process.platform !== 'darwin') return;
+    if (typing || i.type !== 'keyDown' || i.key.toLowerCase() !== 'f' || i.alt || i.meta !== i.control || i.meta && process.platform !== 'darwin') return;
     e.preventDefault(); if (!i.isAutoRepeat) fullscreen();
   });
   win.once('ready-to-show', () => win.show());
@@ -22,15 +24,17 @@ function open() {
   win.loadFile(path.join(__dirname, '..', 'web', 'index.html'));
 }
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-app.whenReady().then(() => {
-  const mac = process.platform === 'darwin', about = { role: 'about', label: 'About Barázda' };
-  app.setAboutPanelOptions({ applicationName: 'Barázda', applicationVersion: app.getVersion(), version: '', copyright: '© Benedek Sebők' }); // névjegy; a verziószám a package.json-ból jön
+function menu() {
+  const mac = process.platform === 'darwin', t = (en, m) => hu ? m : en, about = { role: 'about', label: t('About Barázda', 'A Barázda névjegye') }, quit = { role: 'quit', label: t('Quit', 'Kilépés') };
   // az alapértelmezett Ctrl+Cmd+F mellé a macOS egy második Full Screen pontot is betenne, ezért itt az F szerepel
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    ...(mac ? [{ label: 'Barázda', submenu: [about, { type: 'separator' }, { role: 'hide', label: 'Hide' }, { type: 'separator' }, { role: 'quit', label: 'Quit' }] }] : []),
-    { label: 'View', submenu: [{ role: 'togglefullscreen', label: 'Full Screen', accelerator: 'F' }, ...(app.isPackaged ? [] : [{ role: 'reload' }, { role: 'toggleDevTools' }]), ...(mac ? [] : [{ type: 'separator' }, { role: 'quit', label: 'Quit' }])] },
-    ...(mac ? [] : [{ label: 'Help', submenu: [about] }]),
+    ...(mac ? [{ label: 'Barázda', submenu: [about, { type: 'separator' }, { role: 'hide', label: t('Hide', 'Elrejtés') }, { type: 'separator' }, quit] }] : []),
+    { label: t('View', 'Nézet'), submenu: [{ role: 'togglefullscreen', label: t('Full Screen', 'Teljes képernyő'), accelerator: 'F' }, ...(app.isPackaged ? [] : [{ role: 'reload' }, { role: 'toggleDevTools' }]), ...(mac ? [] : [{ type: 'separator' }, quit])] },
+    ...(mac ? [] : [{ label: t('Help', 'Súgó'), submenu: [about] }]),
   ]));
-  open(); app.on('activate', () => { if (!win) open(); });
+}
+app.whenReady().then(() => {
+  app.setAboutPanelOptions({ applicationName: 'Barázda', applicationVersion: app.getVersion(), version: '', copyright: '© Benedek Sebők' }); // névjegy; a verziószám a package.json-ból jön
+  menu(); open(); app.on('activate', () => { if (!win) open(); });
 });
 app.on('window-all-closed', () => app.quit());

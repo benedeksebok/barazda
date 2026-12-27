@@ -7,11 +7,25 @@ An original farm simulator set in Hungarian landscapes, with a modern interface.
 
 ## Screenshots
 
-![Start screen with saved games and the available landscapes](screenshots/Barazda%20screenshot%2000.png)
+![Start screen with saved games, the available landscapes and scenarios](screenshots/Barazda%20screenshot%2000.png)
 
-![An established farm with a pasture, a vineyard and the build menu](screenshots/Barazda%20screenshot%2001.webp)
+![An established farm with pastures, a vineyard, a windmill and the build menu](screenshots/Barazda%20screenshot%2001.webp)
 
-![Market prices and the details of a field, with the crops that can be sown](screenshots/Barazda%20screenshot%2002.png)
+![The cheese price and automatic selling on the market, and the details of a field with its crop rotation](screenshots/Barazda%20screenshot%2002.png)
+
+## What's new in 2.0
+
+- **Processing:** windmill, oil press, wine cellar and cheese dairy. Wine gains value as it ages.
+- **Animal products:** milk, wool, eggs and pork go into storage and have their own market prices. Manure replaces fertilizer.
+- **Selling rules:** a lowest price and a reserve for each item, and the farm sells on its own.
+- **The village:** it grows with your reputation and opens the Harvest Fair, yearly supply contracts, a wholesale market and your own shop.
+- **Upgrades and scenarios:** six upgrades, and three challenges with a deadline (Dry decade, Indebted inheritance, Organic farm).
+- **Clearer numbers:** net worth and cash chart, and yearly results for each field.
+- **Roads matter:** rain and melting snow turn the ground to mud and slow machines off-road. Silos, cold stores and processing buildings need a road to the village to work at full pace.
+- **Convenience:** rename fields, reorder jobs, automatic machine service.
+- **Languages:** English and Hungarian. The first start follows the system language; you can switch in the menu.
+
+Saves from 1.0 appear in the menu and are converted when loaded. The original saves are kept unchanged.
 
 ## Running the game
 
@@ -19,6 +33,12 @@ Requires [Node.js](https://nodejs.org) 22 or later.
 
     npm install
     npm start
+
+## Tests
+
+    npm test
+
+Runs the simulation without a window: every map and scenario, processing, automatic selling, the village, converting old saves, and whether every text has a Hungarian translation.
 
 ## Building
 
@@ -35,12 +55,14 @@ The packages are not signed with a developer certificate. Windows SmartScreen ma
 
 ## Project structure
 
-- `web/js/data.js`: crops, animals, buildings, machines, maps and goals. This is the easiest place to tune the game.
+- `web/js/data.js`: crops, products, animals, buildings, machines, upgrades, village levels, scenarios, maps and goals. This is the easiest place to tune the game.
 - `web/js/sim.js`: the simulation, independent of rendering
 - `web/js/render.js`: isometric rendering
 - `web/js/photo.js`: the realistic images (terrain, buildings, crops, animals, machines) from the `web/gfx` folder. Setting `ON` to `false` brings back the old, drawn graphics.
-- `grafika/render.py` (terrain, buildings) and `grafika/elok.py` (crops, animals, machines): the scripts used to create the images in `web/gfx` (Blender 4.5)
+- `grafika/render.py` (terrain, buildings), `grafika/elok.py` (crops, animals, machines) and `grafika/termeles.py` (processing buildings, products): the scripts used to create the images in `web/gfx` (Blender 4.5)
 - `web/js/ui.js`: panels, input, saving
 - `web/js/audio.js`: sounds
-- `web/js/migrate.js`: converts old Hungarian-language saves to English
+- `web/js/i18n.js`: the Hungarian translation; the code contains the English texts
+- `web/js/migrate.js`: converts old saves
+- `test`: the tests and a 1.0 save used by them
 - `electron/main.cjs`: the desktop window

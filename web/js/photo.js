@@ -9,15 +9,15 @@
   const mk = (w, h, o) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', o)]; };
 
   // --- képek: név → [horgony x, y, szélesség, magasság] játékegységben ---
-  const DEF = { haz: [78, 66, 160, 136], geppark: [78, 58, 192, 146], silo: [36, 72, 72, 108], huto: [78, 54, 160, 124], viztorony: [40, 78, 80, 114], istallo: [78, 62, 160, 132], mehes: [38, 22, 76, 58], allomas: [38, 56, 80, 92], church: [38, 76, 80, 112], hid_x: [54, 24, 108, 68], hid_y: [54, 24, 108, 68], nad: [20, 18, 40, 26] };
+  const DEF = { haz: [78, 66, 160, 136], geppark: [78, 58, 192, 146], silo: [36, 72, 72, 108], huto: [78, 54, 160, 124], viztorony: [40, 78, 80, 114], istallo: [78, 62, 160, 132], mehes: [38, 22, 76, 58], allomas: [38, 56, 80, 92], church: [38, 76, 80, 112], malom: [78, 92, 160, 164], olajuto: [78, 66, 160, 136], pince: [46, 44, 128, 100], sajtmuhely: [78, 66, 160, 136], hid_x: [54, 24, 108, 68], hid_y: [54, 24, 108, 68], nad: [20, 18, 40, 26] };
   for (const k of ['virag0', 'virag1', 'virag2', 'bokor']) DEF[k] = [30, 16, 60, 32];
   for (let v = 0; v < 6; v++) { DEF['h' + v] = [36, 44, 72, 80]; DEF['h' + v + '_a'] = [36, 70, 130, 106]; DEF['h' + v + '_ho'] = DEF['h' + v]; }
-  for (const k of ['haz', 'geppark', 'silo', 'huto', 'viztorony', 'istallo', 'mehes', 'allomas', 'church']) { const [a, b, w, h] = DEF[k]; DEF[k + '_a'] = [a, b + 40, w + 110, h + 40]; DEF[k + '_ho'] = DEF[k]; }
+  for (const k of ['haz', 'geppark', 'silo', 'huto', 'viztorony', 'istallo', 'mehes', 'allomas', 'church', 'malom', 'olajuto', 'pince', 'sajtmuhely']) { const [a, b, w, h] = DEF[k]; DEF[k + '_a'] = [a, b + 40, w + 110, h + 40]; DEF[k + '_ho'] = DEF[k]; }
   const TREE = [48, 92, 96, 100], TS = [30, 86, 150, 100], SEASON = ['tavasz', 'nyar', 'osz', 'tel'];
   for (const v of [0, 1]) { DEF[`fenyo${v}`] = DEF[`fenyo${v}_ho`] = TREE; DEF[`fenyo${v}_a`] = TS; }
   for (const t of ['lomb0', 'lomb1', 'lomb2', 'nyir0', 'nyir1']) { for (const s of SEASON) DEF[`${t}_${s}`] = TREE; for (const s of ['nyar', 'tel']) DEF[`${t}_${s}_a`] = TS; }
   // képlapok: név → [horgony x, y, cella szélesség, magasság, oszlopok, sorok]
-  const SHEET = { a_tehen: [22, 28, 60, 42, 10, 4], a_juh: [16, 20, 46, 30, 10, 4], a_malac: [17, 18, 44, 28, 10, 4], a_tyuk: [12, 15, 34, 24, 10, 4], g_traktor1: [33, 44, 96, 62, 12, 4], g_traktor2: [40, 53, 114, 76, 12, 4], g_kombajn1: [56, 54, 140, 86, 12, 4], g_kombajn2: [68, 65, 168, 106, 12, 4], m_till: [24, 24, 64, 38, 8, 2], m_weed: [32, 26, 76, 46, 8, 2], m_sow: [28, 32, 76, 50, 8, 2], m_spray: [46, 40, 116, 66, 8, 2] };
+  const SHEET = { a_tehen: [22, 28, 60, 42, 10, 4], a_juh: [16, 20, 46, 30, 10, 4], a_malac: [17, 18, 44, 28, 10, 4], a_tyuk: [12, 15, 34, 24, 10, 4], g_traktor1: [33, 44, 96, 62, 12, 4], g_traktor2: [40, 53, 114, 76, 12, 4], g_kombajn1: [56, 54, 140, 86, 12, 4], g_kombajn2: [68, 65, 168, 106, 12, 4], g_kombajn1_ut: [56, 54, 140, 86, 12, 4], g_kombajn2_ut: [68, 65, 168, 106, 12, 4], m_till: [24, 24, 64, 38, 8, 2], m_weed: [32, 26, 76, 46, 8, 2], m_sow: [28, 32, 76, 50, 8, 2], m_spray: [46, 40, 116, 66, 8, 2] };
   const CARGO = ['burgonya', 'paprika', 'paradicsom', 'dinnye', 'szolo', 'alma', 'lucerna'], CROP = Object.keys(D.CROPS);
   for (const k of ['fert', ...CARGO]) SHEET['m_' + k] = [28, 36, 82, 56, 8, 2];
   for (const k of CROP) SHEET['n_' + k] = [40, 50, 80, 88, 6, 2];
@@ -43,7 +43,7 @@
     const d = dir(a, 16), q = d / 16 * 2 * Math.PI, ph = ((Math.floor(roll) % 3) + 3) % 3, name = imp && 'm_' + imp, draw = () => { if (!name || !spr[name]) return; const o = (HITCH[imp] || .94) * k + (k > 1 ? .06 : 0), [x, y] = iso(cx - Math.cos(q) * o, cy - Math.sin(q) * o); const e = k > 1 ? 1.1 : 1; P.cell(g, spr[name], d, x, y, px, e); if (mist) for (let i = 0; i < 18; i++) { const v = (-.82 + i * .0965) * e, b = o + .315 * e; mist(...iso(cx - Math.cos(q) * b - Math.sin(q) * v, cy - Math.sin(q) * b + Math.cos(q) * v), i, e); } };
     const front = Math.cos(q) + Math.sin(q) >= -.01, [x, y] = iso(cx, cy); if (front) draw(); P.cell(g, spr['g_' + type], d * 3 + ph, x, y - bob, px); if (!front) draw();
   };
-  P.icon = id => P.state === 'ok' && D.CROPS[id] ? `gfx/icon_${id}.webp` : null;
+  P.icon = id => P.state === 'ok' && D.ITEMS[id] ? `gfx/icon_${id}.webp` : null;
 
   // --- évszakok ---
   const GRASS = [['tel'], ['tel'], ['tel', 'tavasz', .55], ['tavasz'], ['tavasz'], ['nyar', 'tavasz', .4], ['nyar'], ['nyar'], ['nyar', 'osz', .45], ['osz'], ['osz', 'tel', .35], ['tel', 'osz', .35]];

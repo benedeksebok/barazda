@@ -1,6 +1,6 @@
 // Izometrikus megjelenítő. A képek a photo.js-ből jönnek; az itteni, kódból rajzolt grafika a tartalék, ha azok nem érhetők el.
 (function (root) {
-  const D = root.D, Sim = root.Sim, Photo = root.Photo, N = D.N, TW = 32, TH = 16, SS = 3;
+  const { D, Sim, Photo, T: tr } = root, N = D.N, TW = 32, TH = 16, SS = 3;
   const cv = document.getElementById('map'), g = cv.getContext('2d');
   const cam = { x: 0, y: 770, z: 1.25 }, R = { cam, hover: null, tool: null, sel: null, layer: 'none', drag: null };
   let W = 0, H = 0, dpr = 1, S = null, T = 0, DT = 0, month = -1, tiles = {}, crops = new Map(), sprites = new Map(), parts = [], bits = [], snow = 0;
@@ -111,6 +111,10 @@
     istallo(c) { box(c, .1, .3, 0, 1.8, 1.4, 21, '#b8463a'); gable(c, .1, .3, 21, 1.8, 1.4, 17, '#7a4a3a', '#b8463a'); win(c, .7, 1.7, 0, .56, 15, '#f6ead6'); win(c, .75, 1.7, 1, .46, 13, '#8a3329'); line(c, ...iso(.75, 1.7, 1), ...iso(1.21, 1.7, 14), '#f6ead6', 1.1); line(c, ...iso(1.21, 1.7, 1), ...iso(.75, 1.7, 14), '#f6ead6', 1.1); win(c, .28, 1.7, 9, .22, 6, '#f6ead6'); win(c, 1.45, 1.7, 9, .22, 6, '#f6ead6'); },
     mehes(c) { [[.15, .2, '#f3c13a'], [.58, .18, '#6e83d6'], [.15, .62, '#e2664b'], [.58, .6, '#f3efe2']].forEach(([x, y, k]) => { box(c, x, y, 2, .26, .26, 9, k); box(c, x - .02, y - .02, 11, .3, .3, 2, '#cfd4dc'); win(c, x + .06, y + .26, 3.5, .14, 1.6, '#3a2c22'); }); },
     allomas(c) { box(c, .28, .28, 0, .44, .44, 14, '#fafafa'); box(c, .26, .26, 14, .48, .48, 2, '#4b5bb0'); for (let i = 0; i < 4; i++) win(c, .32, .72, 2 + i * 3, .36, 1, '#c2cad6'); line(c, ...iso(.5, .5, 16), ...iso(.5, .5, 42), '#8b8f9c', 1.6); const [x, y] = iso(.5, .5, 42); line(c, x - 7, y - 2, x + 7, y + 2, '#5a5f6e', 1); dot(c, x - 7, y - 2, 2.2, '#d8432f'); dot(c, x + 7, y + 2, 2.2, '#d8432f'); },
+    malom(c) { cyl(c, 1, 1, 0, .5, 52, '#fbf6e8', 20); const [x, y] = iso(1, 1.5, 56); for (let i = 0; i < 4; i++) line(c, x, y, x + Math.cos(.5 + i * 1.571) * 30, y + Math.sin(.5 + i * 1.571) * 30, '#8a6547', 3); },
+    olajuto(c) { box(c, .1, .25, 0, 1.3, 1.4, 20, '#b8644a'); gable(c, .1, .25, 20, 1.3, 1.4, 14, '#6e4a3c', '#b8644a'); cyl(c, 1.7, .7, 0, .2, 28, '#c3ccd6', 6); cyl(c, 1.7, 1.3, 0, .2, 28, '#c3ccd6', 6); },
+    pince(c) { dot(c, ...iso(.6, .5), 26, '#6f9d4a', 14); box(c, 1, .15, 0, .85, .75, 14, '#fbf6e8'); gable(c, 1, .15, 14, .85, .75, 11, '#b9503a', '#fbf6e8'); win(c, 1.25, .9, 0, .3, 11, '#6b4630'); },
+    sajtmuhely(c) { box(c, .1, .3, 0, 1.4, 1.3, 20, '#fbf6e8'); gable(c, .1, .3, 20, 1.4, 1.3, 15, '#b9503a', '#fbf6e8'); win(c, .7, 1.6, 0, .25, 13, '#6b4630'); cyl(c, 1.75, .9, 0, .18, 22, '#c3ccd6', 4); },
     church(c) { box(c, .25, .3, 0, .7, .42, 17, '#fbf3df'); gable(c, .25, .3, 17, .7, .42, 11, '#a84a3c', '#fbf3df'); box(c, .02, .34, 0, .32, .32, 38, '#fbf3df'); win(c, .12, .66, 25, .1, 7, '#24326b'); const a = iso(0, .68, 38), b = iso(.36, .68, 38), d = iso(.36, .32, 38), t = iso(.18, .5, 66); poly(c, [a, b, t], '#4f8a7c'); poly(c, [b, d, t], '#38685f'); line(c, t[0], t[1], t[0], t[1] - 6, '#e0b040', 1.2); line(c, t[0] - 2, t[1] - 4, t[0] + 2, t[1] - 4, '#e0b040', 1.2); },
   };
   function house(v) { return Photo.sprite('h' + v) || sprite('h' + v, 90, 110, 45, 74, c => { const w = v % 2 ? .78 : .66, h = 12 + (v % 3) * 3; box(c, .11, .16, 0, w, .66, h, WALLS[v]); gable(c, .11, .16, h, w, .66, 11, ROOFS[v], WALLS[v]); win(c, .2, .82, 4, .14, 6, '#33448f'); win(c, .56, .82, 4, .14, 6, '#33448f'); win(c, .4, .82, 0, .11, 8.5, '#6b4630'); win(c, .11 + w, .6, 4, .2, 6, '#33448f', 1); box(c, .28, .3, h + 5, .09, .09, 9, '#a5563f'); }); }
@@ -211,22 +215,35 @@
   function combine(m, d, roll, work) {
     const { block, prof, rod, disc, wheel, near, front, P } = m, col = d.color;
     const side = s => { wheel(-.5, s * .2, .13, .09, '#f3f1e6', roll); wheel(.16, s * .28, .22, .15, '#f3f1e6', roll); };
-    const header = () => { // vágóasztal forgó motollával
-      prof([[.52, .03], [.5, .22], [.6, .22], [.86, .03]], -.6, .6, '#c8483a'); const a = work ? T * 5 : roll * 4; for (let i = 0; i < 6; i++) { const q = a + i * 1.0472, u = .76 + Math.cos(q) * .11, z = .22 + Math.sin(q) * .11; rod([u, -.57, z], [u, .57, z], i % 2 ? '#f3d36a' : '#d9a92f', 1.5); } for (const s of [-near, near]) { rod([.5, s * .59, .24], [.76, s * .59, .22], '#8d2f26', 2); disc(.76, s * .59, .22, .035, '#eceef4'); }
+    const W = work ? .6 : .34, header = () => { // vágóasztal forgó motollával; úton összecsukva
+      prof([[.52, .03], [.5, .22], [.6, .22], [.86, .03]], -W, W, '#c8483a'); const a = work ? T * 5 : roll * 4; for (let i = 0; i < 6; i++) { const q = a + i * 1.0472, u = .76 + Math.cos(q) * .11, z = .22 + Math.sin(q) * .11; rod([u, -W + .03, z], [u, W - .03, z], i % 2 ? '#f3d36a' : '#d9a92f', 1.5); } for (const s of [-near, near]) { rod([.5, s * (W - .01), .24], [.76, s * (W - .01), .22], '#8d2f26', 2); disc(.76, s * (W - .01), .22, .035, '#eceef4'); }
     };
     const body = () => { prof([[-.72, .24], [-.78, .4], [-.68, .56], [.12, .6], [.2, .5], [.2, .2]], -.21, .21, col); const s = near * .212; rod([-.66, s, .34], [.14, s, .34], '#f7f3e4', 2); for (let i = 0; i < 4; i++) rod([-.6 + i * .06, s, .42], [-.6 + i * .06, s, .51], lit(col, -.45), 1.3); prof([[-.44, .57], [-.5, .7], [.06, .7], [.02, .59]], -.2, .2, lit(col, -.1), { top: '#e3bd57' }); rod([-.02, near * .2, .66], [-.72, near * .24, .68], '#d5dae4', 3.4); };
     const cab = () => { block(.18, .42, -.16, .16, .22, .4, col); const h = P(.27, 0, .58); rod([.26, 0, .4], [.26, 0, .52], '#3f7a4d', 6); dot(g, h[0], h[1], 3, '#e9b98f'); dot(g, h[0], h[1] - 2.2, 3.3, '#c9563f', 1.6); prof([[.17, .4], [.17, .74], [.4, .74], [.47, .4]], -.17, .17, GLASS, { alpha: .55, edge: DARK, lw: 1.3 }); prof([[.13, .74], [.16, .8], [.42, .8], [.47, .74]], -.19, .19, col); const b = P(.2, 0, .83); dot(g, b[0], b[1], 1.8, '#f5a623', 2.2); prof([[.38, .16], [.38, .3], [.56, .2], [.56, .08]], -.1, .1, '#4a4e5c'); };
     if (!front) header(); side(-near); if (front) { body(); cab(); } else { cab(); body(); } side(near); if (front) header();
   }
+  // Épület mellett a gép kirajzolt helye annyival húzódik el, hogy a vágóasztal vagy a szórókeret ne lógjon a falba; a szimulációt nem érinti.
+  const shifts = new Map();
+  function clearance(X, Y, a, u0, u1, half, sh) { // u0…u1: a kinyúló rész hossza a haladási irányban, half: fél szélessége, mezőben; sh: az eddigi elhúzódás
+    const c = Math.cos(a), s = Math.sin(a), nu = Math.ceil((u1 - u0) / .1), nw = Math.ceil(half / .05);
+    for (let k = 0; k < 6; k++) { // a legmélyebben belógó épületmezőből kitolja, amíg van ilyen
+      const hit = new Map(); for (let i = 0; i <= nu; i++) for (let q = 0; q <= nw; q++) { const u = u0 + (u1 - u0) * i / nu, w = half * (2 * q / nw - 1), px = X + sh[0] + u * c - w * s, py = Y + sh[1] + u * s + w * c, x = Math.floor(px), y = Math.floor(py); if (!Sim.inside(x, y) || !S.bid[Sim.at(x, y)]) continue; const h = hit.get(y * N + x) || [x, y, 9e9, -9e9, 9e9, -9e9]; h[2] = Math.min(h[2], px); h[3] = Math.max(h[3], px); h[4] = Math.min(h[4], py); h[5] = Math.max(h[5], py); hit.set(y * N + x, h); }
+      let best = null; for (const [x, y, x0, x1, y0, y1] of hit.values()) { const m = []; if (X < x) m.push([x - x1, 0]); if (X > x + 1) m.push([x + 1 - x0, 0]); if (Y < y) m.push([0, y - y1]); if (Y > y + 1) m.push([0, y + 1 - y0]); m.sort((p, q) => Math.abs(p[0] + p[1]) - Math.abs(q[0] + q[1])); if (m[0] && (!best || Math.abs(m[0][0] + m[0][1]) > Math.abs(best[0] + best[1]))) best = m[0]; }
+      if (!best) break; sh = [sh[0] + best[0] + Math.sign(best[0]) * .01, sh[1] + best[1] + Math.sign(best[1]) * .01];
+    }
+    return Math.hypot(...sh) < 1.2 ? sh : [0, 0];
+  }
   function vehicle(v) {
     const d = D.VEHICLES[v.type], k = d.rate > 6 ? 1.22 : 1, j = v.job && S.jobs.find(q => q.id === v.job), work = v.st === 'work', bob = work ? Math.sin(T * 19) * .25 : 0;
     let a = heading.get(v.id) ?? v.a; const df = Math.atan2(Math.sin(v.a - a), Math.cos(v.a - a)); a += df * Math.min(1, DT * 9); heading.set(v.id, a); // lágy kanyarodás
-    const x = v.x + .5, y = v.y + .5, photo = Photo.state === 'ok', m = rig(x, y, a, k, bob), roll = (v.x * Math.cos(v.a) + v.y * Math.sin(v.a)) / k;
+    const comb = d.kind === 'kombajn', wide = work && j?.type === 'spray', ease = Math.max(0, 1 - DT * 6), was = (shifts.get(v.id) || [0, 0]).map(q => q * ease); // a visszatérés lágy
+    const sh = comb ? clearance(v.x + .5, v.y + .5, a, -.85 * k, .94 * k, (work ? .625 : .36) * k, was) : wide ? clearance(v.x + .5, v.y + .5, a, -1.25 * k, -.6 * k, .87 * k, was) : was; shifts.set(v.id, sh);
+    const x = v.x + .5 + sh[0], y = v.y + .5 + sh[1], photo = Photo.state === 'ok', m = rig(x, y, a, k, bob), roll = (v.x * Math.cos(v.a) + v.y * Math.sin(v.a)) / k;
     if (!photo) { const sh = [[-.55, -.38], [.62, -.3], [.62, .3], [-.55, .38]].map(q => m.P(q[0], q[1], 0)); g.globalAlpha = .22; poly(g, sh, '#141a3c'); g.globalAlpha = 1; }
     const f = j && Sim.fieldById(S, j.field), type = j && v.st !== 'home' ? j.type : null, cargo = f && { burgonya: '#b98d55', paprika: '#d8302a', paradicsom: '#e0402f', dinnye: '#3d7f49', szolo: '#5b2f78', alma: '#cf3029', lucerna: '#6aa552' }[f.crop];
     if (photo) {
       const imp = d.kind !== 'traktor' || !type ? null : HITCHED.has(type) ? type : type === 'fert' ? 'fert' : Photo.sprite('m_' + f?.crop) ? f.crop : 'lucerna';
-      Photo.vehicle(g, v.type, a, d.kind === 'traktor' ? roll * 24 : work ? T * 14 : roll * 14, x, y, k, bob, imp, cam.z * dpr, imp === 'spray' && work ? (px, py, i, e) => { for (let n = 0; n < 3; n++) { const t = (T * 2.2 + i * .37 + n / 3) % 1; g.globalAlpha = .34 * (1 - t); cloud(px, py - 8.5 * e * (1 - t), .7 + t * 1.5, '#e6f3fb'); } g.globalAlpha = 1; } : null);
+      Photo.vehicle(g, v.type + (comb && !work ? '_ut' : ''), a, d.kind === 'traktor' ? roll * 24 : work ? T * 14 : roll * 14, x, y, k, bob, imp, cam.z * dpr, imp === 'spray' && work ? (px, py, i, e) => { for (let n = 0; n < 3; n++) { const t = (T * 2.2 + i * .37 + n / 3) % 1; g.globalAlpha = .34 * (1 - t); cloud(px, py - 8.5 * e * (1 - t), .7 + t * 1.5, '#e6f3fb'); } g.globalAlpha = 1; } : null);
     } else if (d.kind === 'traktor') tractor(m, d, roll, type, cargo); else combine(m, d, roll, work);
     if (v.st === 'park' || !DT) return; const at = (u, w) => [x + (u * Math.cos(a) - w * Math.sin(a)) * k, y + (u * Math.sin(a) + w * Math.cos(a)) * k];
     if (Math.random() < DT * 7) puff(...(d.kind === 'traktor' ? at(.24, -m.near * .06) : at(-.7, 0)), (d.kind === 'traktor' ? .76 : .56) * k * UP, '#8f95a5', .9, .32);
@@ -329,7 +346,7 @@
     const roofSnow = (n, x, y) => { if (photo && snow > .02) { g.globalAlpha = Math.min(1, snow); blit(Photo.sprite(n + '_ho'), ...iso(x, y)); g.globalAlpha = 1; } }; // hó a tetőkön, a talajéval együtt nő és olvad
     for (const b of S.buildings) { const d = D.BUILDINGS[b.type]; add(b.x + b.y + d.w + d.h - 2 + .3, () => { if (mk && mk.t === 'bld' && mk.id === b.id) halo(photo && snow > .02 ? [bsprite(b.type), Photo.sprite(b.type + '_ho')] : [bsprite(b.type)], ...iso(b.x, b.y), mk.col); blit(bsprite(b.type), ...iso(b.x, b.y)); roofSnow(b.type, b.x, b.y); }); }
     S.houses.forEach((h, i) => { if (i < shown) add(h.x + h.y + .3, () => { blit(h.v === 'church' ? bsprite('church') : house(h.v), ...iso(h.x, h.y)); roofSnow(h.v === 'church' ? 'church' : 'h' + h.v, h.x, h.y); }); });
-    for (const v of S.vehicles) if (v.st !== 'park') add(Math.round(v.x) + Math.round(v.y) + .6, () => vehicle(v));
+    for (const v of S.vehicles) if (v.st !== 'park' && !(v.hold > 0)) add(Math.round(v.x) + Math.round(v.y) + .6, () => vehicle(v));
     for (const e of S.fx) add(e.type === 'hail' ? 1e5 : Math.floor(e.x + e.y) + .8, () => {
       const [x, y] = iso(e.x, e.y);
       if (e.type === 'twister') for (let i = 0; i < 16; i++) { const a = T * 9 + i * .8, r = 4 + i * 2.5; g.fillStyle = `rgba(${95 + i * 4},${100 + i * 4},${120 + i * 4},.42)`; g.beginPath(); g.ellipse(x + Math.sin(a) * (2 + i * .5), y - i * 9, r, r * .4, 0, 0, 7); g.fill(); }
@@ -340,13 +357,14 @@
     for (const b of bits) { b.t -= dt * 1.4; b.z += dt * 11; b.x += b.vx * dt; b.y += b.vy * dt; g.globalAlpha = Math.max(0, b.t) * b.al; const [x, y] = iso(b.x, b.y, b.z); if (photo) cloud(x, y, b.r * (2 - b.t), b.col); else dot(g, x, y, b.r * (2 - b.t), b.col); } g.globalAlpha = 1; bits = bits.filter(b => b.t > 0);
     // táblajelzők
     if (!R.tool) for (const f of S.fields) { const m = mark(f); if (m) { const [x, y] = iso(f.x + f.w / 2, f.y + f.h / 2, 30 + Math.sin(T * 3) * 2); pin(x, y, m); } }
+    if (!R.tool || R.tool === 'road') for (const b of S.buildings) if (!Sim.linked(S, b)) { const d = D.BUILDINGS[b.type], [x, y] = iso(b.x + d.w / 2, b.y + d.h / 2, 46 + Math.sin(T * 3) * 2); pin(x, y, 'road'); }
     overlay(); for (const fn of ord.get(1e6) || []) fn();
     // időjárás
     g.setTransform(dpr, 0, 0, dpr, 0, 0); const w = S.wx;
     if (w.rain > 0) { const n = Math.min(260, 60 + w.rain * 12); if (w.kind === 'snow') { for (let i = 0; i < n; i++) { const x = (hash(i, 1) * W + Math.sin(T + i) * 20 + T * 14) % W, y = (hash(2, i) * H + T * (40 + hash(i, 3) * 40)) % H; dot(g, x, y, 1 + hash(i, 7) * 1.8, '#ffffffd0'); } } else { g.fillStyle = 'rgba(40,52,92,.10)'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(214,230,248,.5)'; g.lineWidth = 1.1; g.beginPath(); for (let i = 0; i < n; i++) { const x = (hash(i, 1) * (W + 100) - T * 120 % W + W) % (W + 60), y = (hash(2, i) * H + T * 900) % H; g.moveTo(x, y); g.lineTo(x - 3, y + 15); } g.stroke(); if (w.kind === 'storm' && Math.sin(T * 1.7) * Math.sin(T * 5.3) > .955) { g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(0, 0, W, H); } } }
   }
   function mark(f) { if (f.kind !== 'arable') return null; if (Sim.isRipe(f)) return S.jobs.some(j => j.field === f.id) ? null : 'ripe'; if (!f.crop && !f.plan.length && !S.jobs.some(j => j.field === f.id)) return 'idle'; if (f.crop && f.growth > 5 && f.water < D.CROPS[f.crop].water - .28) return 'dry'; if (f.crop && Math.max(f.weeds, f.pests, f.dis) > .5) return 'bug'; return null; }
-  function pin(x, y, m) { const col = { ripe: '#f0b429', idle: '#2b5134', dry: '#2f7fd0', bug: '#d8432f' }[m], k = Math.max(1, 1.1 / cam.z); g.save(); g.translate(x, y); g.scale(k, k); poly(g, [[-4, 7], [4, 7], [0, 13]], '#fff'); dot(g, 0, 0, 10, '#fff'); dot(g, 0, 0, 8, col); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 1.7; g.beginPath(); if (m === 'ripe') { g.moveTo(-3.4, .4); g.lineTo(-1, 3); g.lineTo(3.8, -2.8); g.stroke(); } else if (m === 'idle') { g.moveTo(-3.6, 0); g.lineTo(3.6, 0); g.moveTo(0, -3.6); g.lineTo(0, 3.6); g.stroke(); } else if (m === 'dry') { g.moveTo(0, -4.6); g.quadraticCurveTo(5.4, 2.6, 0, 3.8); g.quadraticCurveTo(-5.4, 2.6, 0, -4.6); g.fill(); } else { g.moveTo(0, -4); g.lineTo(0, 1); g.moveTo(0, 3.7); g.lineTo(0, 3.8); g.stroke(); } g.restore(); }
+  function pin(x, y, m) { const col = { ripe: '#f0b429', idle: '#2b5134', dry: '#2f7fd0', bug: '#d8432f', road: '#b4581c' }[m], k = Math.max(1, 1.1 / cam.z); g.save(); g.translate(x, y); g.scale(k, k); poly(g, [[-4, 7], [4, 7], [0, 13]], '#fff'); dot(g, 0, 0, 10, '#fff'); dot(g, 0, 0, 8, col); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 1.7; g.beginPath(); if (m === 'ripe') { g.moveTo(-3.4, .4); g.lineTo(-1, 3); g.lineTo(3.8, -2.8); g.stroke(); } else if (m === 'idle') { g.moveTo(-3.6, 0); g.lineTo(3.6, 0); g.moveTo(0, -3.6); g.lineTo(0, 3.6); g.stroke(); } else if (m === 'dry') { g.moveTo(0, -4.6); g.quadraticCurveTo(5.4, 2.6, 0, 3.8); g.quadraticCurveTo(-5.4, 2.6, 0, -4.6); g.fill(); } else if (m === 'road') { g.moveTo(-1.6, -4); g.lineTo(-4, 4); g.moveTo(1.6, -4); g.lineTo(4, 4); g.moveTo(0, -3); g.lineTo(0, -1.4); g.moveTo(0, 1); g.lineTo(0, 3); g.stroke(); } else { g.moveTo(0, -4); g.lineTo(0, 1); g.moveTo(0, 3.7); g.lineTo(0, 3.8); g.stroke(); } g.restore(); }
   function tag(x, y, text, col) { const k = 1 / cam.z; g.save(); g.translate(x, y); g.scale(k, k); g.font = '600 13px "Avenir Next","Segoe UI",sans-serif'; const w = g.measureText(text).width + 18; g.fillStyle = col; g.beginPath(); g.roundRect(-w / 2, -13, w, 26, 7); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 0, 1); g.restore(); }
   function ring(x, y, r, col) { const [a, b] = iso(x, y); g.fillStyle = col + '1f'; g.strokeStyle = col; g.lineWidth = 1.8; g.setLineDash([6, 5]); g.beginPath(); g.ellipse(a, b, r * TW * 1.414, r * TH * 1.414, 0, 0, 7); g.fill(); g.stroke(); g.setLineDash([]); }
   function area(x, y, w, h, col, fill = .28) { const p = [iso(x, y), iso(x + w, y), iso(x + w, y + h), iso(x, y + h)]; g.globalAlpha = fill; poly(g, p, col); g.globalAlpha = 1; g.strokeStyle = col; g.lineWidth = 2.2 / Math.min(1.4, cam.z); g.beginPath(); p.forEach((k, i) => i ? g.lineTo(...k) : g.moveTo(...k)); g.closePath(); g.stroke(); }
@@ -356,8 +374,8 @@
   }
   function overlay() {
     const h = R.hover; if (!h || !R.tool || !Sim.inside(...h)) return; const ok = '#3fae5a', no = '#d8432f';
-    if (R.tool === 'arable' || R.tool === 'pasture') { const a = R.drag || h, x = Math.min(a[0], h[0]), y = Math.min(a[1], h[1]), w = Math.abs(a[0] - h[0]) + 1, d = Math.abs(a[1] - h[1]) + 1; if (R.drag) { const c = Sim.canField(S, x, y, w, d), cost = w * d * (R.tool === 'arable' ? 8 : 14) + (c.trees || 0) * 15; area(x, y, w, d, c.ok ? ok : no); tag(...iso(x + w / 2, y + d / 2, 10), c.ok ? `${w}×${d} acres · ${R.money(cost)}` : c.why, c.ok ? '#2b5134' : '#b3402f'); } }
-    else if (D.BUILDINGS[R.tool]) { const d = D.BUILDINGS[R.tool], c = Sim.canBuild(S, R.tool, ...h); if (d.r) ring(h[0] + .5, h[1] + .5, d.r, '#2f6fd0'); area(...h, d.w, d.h, c.ok ? ok : no); g.globalAlpha = .75; blit(bsprite(R.tool), ...iso(...h)); g.globalAlpha = 1; if (!c.ok) tag(...iso(h[0] + d.w / 2, h[1] + d.h / 2, -26), c.why, '#b3402f'); }
+    if (R.tool === 'arable' || R.tool === 'pasture') { const a = R.drag || h, x = Math.min(a[0], h[0]), y = Math.min(a[1], h[1]), w = Math.abs(a[0] - h[0]) + 1, d = Math.abs(a[1] - h[1]) + 1; if (R.drag) { const c = Sim.canField(S, x, y, w, d), cost = w * d * (R.tool === 'arable' ? 8 : 14) + (c.trees || 0) * 15; area(x, y, w, d, c.ok ? ok : no); tag(...iso(x + w / 2, y + d / 2, 10), c.ok ? `${w}×${d} ${tr('acres')} · ${R.money(cost)}` : tr(c.why), c.ok ? '#2b5134' : '#b3402f'); } }
+    else if (D.BUILDINGS[R.tool]) { const d = D.BUILDINGS[R.tool], c = Sim.canBuild(S, R.tool, ...h); if (d.r) ring(h[0] + .5, h[1] + .5, d.r, '#2f6fd0'); area(...h, d.w, d.h, c.ok ? ok : no); g.globalAlpha = .75; blit(bsprite(R.tool), ...iso(...h)); g.globalAlpha = 1; if (!c.ok) tag(...iso(h[0] + d.w / 2, h[1] + d.h / 2, -26), tr(c.why), '#b3402f'); else if (d.link && !Sim.touches(S, R.tool, ...h)) tag(...iso(h[0] + d.w / 2, h[1] + d.h / 2, -26), tr('Needs a road to the village'), '#8a5a1c'); }
     tileMark(false);
   }
   function minimap(c, state) {
@@ -367,6 +385,7 @@
   function icon(id) { // terménykép a paneleken, a táblák rajzaiból
     if (Photo.icon(id)) return Photo.icon(id);
     const c = document.createElement('canvas'); c.width = c.height = 96; const k = c.getContext('2d'); k.scale(3, 3); k.lineCap = 'round';
+    if (D.GOODS[id]) { dot(k, 16, 18, 10, { tej: '#eef3f7', gyapju: '#ece6d8', tojas: '#e2b28c', hus: '#d9776a', liszt: '#e8dcc0', olaj: '#e0a52c', bor: '#7a1f38', sajt: '#eab94a' }[id]); return c.toDataURL(); }
     if (id === 'szolo') { for (const [x, y] of [[11, 13], [16, 13], [21, 13], [13.5, 17.5], [18.5, 17.5], [16, 22]]) dot(k, x, y, 3.2, y > 17 ? '#5b2f78' : '#74419a'); line(k, 16, 10, 16, 5, '#7a5638', 1.6); dot(k, 20, 7, 3.6, '#5a9a45', 2.4); }
     else if (id === 'alma') { dot(k, 12.8, 18, 6.6, '#d8302a', 7.6); dot(k, 19.2, 18, 6.6, '#c42822', 7.6); dot(k, 11, 15, 1.8, '#f08a7c', 2.4); line(k, 16, 12, 17, 6, '#7a5638', 1.6); dot(k, 20.4, 7.6, 3.4, '#5a9a45', 1.9); }
     else { const z = { kukorica: 1.25, napraforgo: 1.45, buza: 1.9, repce: 1.75, paradicsom: 1.7 }[id] || 2.3; k.translate(16, 28); k.scale(z, z); PLANT[id](k, 0, 0, id === 'szoja' || id === 'burgonya' || id === 'repce' || id === 'napraforgo' ? .85 : 1, 0); }

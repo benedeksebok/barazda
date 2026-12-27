@@ -1,6 +1,6 @@
 // Hangok WebAudióval előállítva, hangfájlok nélkül: természet, eső, gépek és jelzések.
 (function (root) {
-  let ac, out, nature, rain, wind, crickets, motors, on = localStorage.getItem('barazda.hang') !== '0', next = { bird: 2, drop: 0, frog: 9, thunder: 6 };
+  let ac, out, nature, rain, crickets, motors, on = localStorage.getItem('barazda.hang') !== '0', next = { bird: 2, drop: 0, frog: 9, thunder: 6 };
   const node = (type, o) => { const n = ac['create' + type](); for (const k in o) n[k] instanceof AudioParam ? n[k].value = o[k] : n[k] = o[k]; return n; };
   const chain = (...n) => { n.reduce((a, b) => (a.connect(b), b)); return n[n.length - 1]; };
   const glide = (p, v, t = .8) => p.setTargetAtTime(v, ac.currentTime, t);
@@ -26,7 +26,6 @@
     ac = new AudioContext(); out = node('Gain', { gain: on ? .5 : 0 }); chain(out, node('DynamicsCompressor', { threshold: -14, ratio: 3 }), ac.destination); nature = node('Gain', { gain: 1 }); nature.connect(out);
     // eső: sötét, puha suhogás éles sistergés nélkül
     rain = { g: node('Gain', { gain: 0 }), f: node('BiquadFilter', { type: 'lowpass', frequency: 900, Q: .2 }) }; const swell = node('Gain', { gain: 1 }); chain(noise(7, true), node('BiquadFilter', { type: 'highpass', frequency: 160, Q: .2 }), rain.f, node('BiquadFilter', { type: 'lowpass', frequency: 2200, Q: .2 }), swell, rain.g, nature); lfo(.11, .16, swell.gain);
-    wind = { g: node('Gain', { gain: 0 }), f: node('BiquadFilter', { type: 'bandpass', frequency: 330, Q: .5 }) }; const gust = node('Gain', { gain: .7 }); chain(noise(9, true), wind.f, gust, wind.g, nature); lfo(.07, .3, gust.gain); lfo(.05, 110, wind.f.frequency);
     crickets = node('Gain', { gain: 0 }); for (const [f, r, p] of [[4150, 17, -.5], [4480, 14.5, .5]]) { const o = node('Oscillator', {}), a = node('Gain', { gain: .5 }), b = node('Gain', { gain: .5 }); o.frequency.value = f; o.start(); lfo(r, .5, a.gain); lfo(r / 23, .5, b.gain); chain(o, a, b, node('StereoPanner', { pan: p }), crickets); } crickets.connect(nature);
     motors = { traktor: motor(54), kombajn: motor(42) };
   }
@@ -43,11 +42,10 @@
   ];
   function ambient(s, month, t, eng) {
     if (!ac) return; const w = s.wx, wet = w.rain > 0 && w.kind !== 'snow', warm = month > 1 && month < 10, heavy = Math.min(1, w.rain / 20);
-    glide(rain.g.gain, wet ? .2 + heavy * .1 : 0, 1.6); glide(rain.f.frequency, 750 + heavy * 650, 2);
-    glide(wind.g.gain, w.kind === 'storm' ? .42 : wet ? .2 : month < 2 || month > 9 ? .26 : .13, 2.5);
+    glide(rain.g.gain, wet ? .1 + heavy * .05 : 0, 1.6); glide(rain.f.frequency, 750 + heavy * 650, 2);
     glide(crickets.gain, !wet && w.temp > 17 && month > 5 && month < 9 ? .009 : 0, 2.5);
     for (const k in motors) { const [l, p, work] = eng ? eng[k] : [0, 0, false]; glide(motors[k].g.gain, l * (work ? .32 : .29), .1); glide(motors[k].pan.pan, p, .2); }
-    if (t > next.bird) { next.bird = t + rnd(3, month < 6 ? 8 : 13); if (warm && !wet) BIRDS[Math.floor(Math.random() * (month > 2 && month < 7 ? 5 : 3))](place()); }
+    if (t > next.bird) { next.bird = t + (warm ? rnd(3, month < 6 ? 8 : 13) : rnd(9, 20)); if (!wet && w.kind !== 'storm') BIRDS[warm ? Math.floor(Math.random() * (month > 2 && month < 7 ? 5 : 3)) : 1](place()); } // télen csak ritka csipogás
     if (wet && t > next.drop) { next.drop = t + rnd(.12, .5); const f = rnd(500, 1100); tone(f, f * 1.25, .07, .008, 'sine', 0, nature, .01); }
     if (t > next.frog) { next.frog = t + rnd(9, 20); if (month > 2 && month < 8 && w.temp > 11 && s.map !== 'homok') { const p = place(), f = rnd(260, 330); for (let i = 0; i < 6; i++) tone(f, f * 1.12, .07, .012, 'triangle', i * .12, p); } }
     if (w.kind === 'storm' && t > next.thunder) { next.thunder = t + rnd(7, 16); tone(62, 34, 2.8, .16, 'triangle', 0, nature, .35); tone(47, 30, 3.6, .14, 'sine', .4, nature, .5); }

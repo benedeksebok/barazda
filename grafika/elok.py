@@ -382,7 +382,9 @@ def traktor_body(big,cc):
 def traktor_wheels(big,cc,ph):
     rim=paint((.85,.82,.72) if big else (.8,.5,.05))
     for s in(-1,1): wheel(1.48,s*.82,.62 if big else .55,.4,rim,ph); wheel(-.96,s*1.08,1.0,.58,rim,ph)
+CSUK=[False] # útra összecsukott vágóasztal: a két szárny a középső részre hajtva, hogy a gép elférjen egy mezőn
 def kombajn_body(big,cc):
+    B=1.2 if CSUK[0] else 2.45
     CGL[0]=glass(); p,b=paint(cc),BLK(); g=flat((.09,.095,.105),.6,.3); cr=flat(CRM,.45)
     ext([(-2.9,1.0),(-3.15,1.6),(-2.85,2.25),(.45,2.42),(.75,2.1),(.75,.85),(-2.2,.85)],-.95,.95,p,.1,4); bx(-2.4,.8,-.6,.6,.55,.95,g,.05)
     for s in(-1,1):
@@ -391,16 +393,20 @@ def kombajn_body(big,cc):
     m=MB(L((.62,.4,.1),(.75,.52,.17),.05)); m.ball((-.85,0,2.42),(1.0,.86,.52),0,26,16); o=m.put(); t=bpy.data.textures.new('t','CLOUDS'); t.noise_scale=.05; d=o.modifiers.new('s','SUBSURF'); d.levels=d.render_levels=3; d=o.modifiers.new('d','DISPLACE'); d.texture=t; d.strength=.05
     m=MB(cr,b,STL()); m.stem((-.1,1.05,2.7),(-3.1,1.2,2.8),.15,0,.14,16); m.stem((-3.1,1.2,2.8),(-3.4,1.22,2.6),.14,1,.12,14); m.stem((-.1,1.05,1.9),(-.1,1.05,2.75),.15,0,.15,16); m.stem((-2.2,-.6,2.2),(-2.2,-.6,2.95),.06,1,.06,12); [m.stem((.75+i*.0,-.95-.18,.5+i*.28),(1.25,-1.13,.5+i*.28),.022,2) for i in range(5)]; [m.stem((u,-1.13,.45),(u,-1.13,2.3),.022,2) for u in(.75,1.25)]; m.put()
     bx(.55,1.75,-.75,.75,.95,1.6,p,.08); driver(1.0,1.75,(.1,.25,.1),(.6,.08,.04)); cabin([(.62,1.58),(1.95,1.58),(1.72,3.05),(.66,3.05)],.72,3.05,p,(.5,1.98)); lights([(1.85,s*.5,3.14) for s in(-1,1)]+[(1.78,s*.55,1.35) for s in(-1,1)])
-    ext([(1.3,.65),(1.3,1.3),(2.15,.9),(2.15,.35)],-.45,.45,g,.05); r=paint((.6,.06,.03)); ext([(2.05,.12),(2.0,.98),(2.1,1.0),(2.3,.25),(3.35,.12),(3.35,.07)],-2.45,2.45,r,.015,2)
-    for s in(-1,1): ext([(2.0,.1),(2.0,.98),(2.5,.7),(3.75,.16),(3.75,.08)],min(s*2.42,s*2.5),max(s*2.42,s*2.5),r,.02,2); q=MB(STL()); q.stem((2.05,s*2.3,1.0),(3.0,s*2.3,.93),.035); q.put()
-    m=MB(STL(),b); m.stem((2.45,-2.4,.42),(2.45,2.4,.42),.15,0,.15,14); [m.obox((3.4,-2.35+i*.157,.1),(.1,0,0),(0,.018,0),(0,0,.015),1) for i in range(31)]; m.put(False)
+    ext([(1.3,.65),(1.3,1.3),(2.15,.9),(2.15,.35)],-.45,.45,g,.05); r=paint((.6,.06,.03)); ext([(2.05,.12),(2.0,.98),(2.1,1.0),(2.3,.25),(3.35,.12),(3.35,.07)],-B,B,r,.015,2)
+    for s in(-1,1): ext([(2.0,.1),(2.0,.98),(2.5,.7),(3.75,.16),(3.75,.08)],min(s*(B-.03),s*(B+.05)),max(s*(B-.03),s*(B+.05)),r,.02,2); q=MB(STL()); q.stem((2.05,s*(B-.15),1.0),(3.0,s*(B-.15),.93),.035); q.put()
+    m=MB(STL(),b); m.stem((2.45,-B+.05,.42),(2.45,B-.05,.42),.15,0,.15,14); [m.obox((3.4,-B+.1+i*.157,.1),(.1,0,0),(0,.018,0),(0,0,.015),1) for i in range(int((2*B-.15)/.157)+1)]; m.put(False)
+    if CSUK[0]:
+        for s in(-1,1): # felhajtott szárnyak fejjel lefelé, köztük a forgáspont résével
+            a,z=min(s*.05,s*B),max(s*.05,s*B); ext([(2.05,2.16),(2.0,1.42),(2.1,1.4),(2.3,2.03),(3.35,2.16),(3.35,2.21)],a,z,r,.015,2); ext([(2.0,2.18),(2.0,1.42),(2.5,1.62),(3.6,2.12),(3.6,2.2)],min(s*(B-.03),s*(B+.05)),max(s*(B-.03),s*(B+.05)),r,.02,2)
+            q=MB(STL()); q.stem((2.12,s*(B+.03),.9),(2.12,s*(B+.03),1.5),.05); q.stem((2.45,s*.3,1.0),(2.45,s*.3,1.6),.04); q.put()
 def kombajn_wheels(big,cc,ph):
-    rim=paint((.8,.76,.62)); [ (wheel(.65,s*1.12,.9,.62,rim,ph),wheel(-2.05,s*.8,.55,.36,rim,ph)) for s in(-1,1)]; y=flat((.75,.45,.04),.4); m=MB(y,STL()); u0,z0,R=3.02,.93,.46
+    rim=paint((.8,.76,.62)); [ (wheel(.65,s*1.12,.9,.62,rim,ph),wheel(-2.05,s*.8,.55,.36,rim,ph)) for s in(-1,1)]; y=flat((.75,.45,.04),.4); m=MB(y,STL()); u0,z0,R=3.02,.93,.46; W=1.1 if CSUK[0] else 2.32
     for i in range(6):
-        a=-(i+ph)*1.0472; u,z=u0+math.cos(a)*R,z0+math.sin(a)*R; m.stem((u,-2.32,z),(u,2.32,z),.024,0)
-        for j in range(24): m.stem((u,-2.25+j*.195,z),(u+.03,-2.25+j*.195,z-.17),.007,1,None,4)
-        for v in(-2.3,-.75,.75,2.3): m.stem((u0,v,z0),(u,v,z),.02,0,None,5)
-    m.stem((u0,-2.36,z0),(u0,2.36,z0),.045,1); m.put()
+        a=-(i+ph)*1.0472; u,z=u0+math.cos(a)*R,z0+math.sin(a)*R; m.stem((u,-W,z),(u,W,z),.024,0)
+        for j in range(int((2*W-.14)/.195)+1): m.stem((u,-W+.07+j*.195,z),(u+.03,-W+.07+j*.195,z-.17),.007,1,None,4)
+        for v in(-W+.02,-W*.32,W*.32,W-.02): m.stem((u0,v,z0),(u,v,z),.02,0,None,5)
+    m.stem((u0,-W-.04,z0),(u0,W+.04,z0),.045,1); m.put()
 RED,BLU,YEL,GRN=(.62,.045,.025),(.025,.115,.42),(.8,.4,.02),(.035,.26,.08)
 def vehicle(n,body,wheels,big,cc,cell,cols=12):
     if not want('g_'+n): return
@@ -414,6 +420,7 @@ _combo=combo
 def combo(*a_,**k_): KIDS.extend(q for q in INNER if q not in KIDS); return _combo(*a_,**k_)
 vehicle('traktor1',traktor_body,traktor_wheels,False,RED,(33,44,96,62)); vehicle('traktor2',traktor_body,traktor_wheels,True,BLU,(40,53,114,76))
 vehicle('kombajn1',kombajn_body,kombajn_wheels,False,YEL,(56,54,140,86)); vehicle('kombajn2',kombajn_body,kombajn_wheels,True,GRN,(68,65,168,106))
+CSUK[0]=True; vehicle('kombajn1_ut',kombajn_body,kombajn_wheels,False,YEL,(56,54,140,86)); vehicle('kombajn2_ut',kombajn_body,kombajn_wheels,True,GRN,(68,65,168,106)); CSUK[0]=False
 # ---------- munkagépek: a saját közepük az origó (a traktorhoz képesti távolság a photo.js-ben) ----------
 def hitch(x0): m=MB(BLK()); m.stem((x0,0,.75),(-.05,0,.72),.05); [m.stem((x0,s*.38,.62),(0,s*.3,.72),.035) for s in(-1,1)]; m.put()
 def i_till():
