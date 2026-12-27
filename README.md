@@ -4,6 +4,11 @@ An original farm simulator set in Hungarian landscapes, with a modern interface.
 
 [Download for macOS and Windows (.dmg and .zip)](https://github.com/benedeksebok/barazda/releases)
 
+## Gameplay video
+
+[![Watch the gameplay video: a year on the farm in 95 seconds](screenshots/gameplay-video.webp)](https://benedeksebok.github.io/barazda/video/gameplay.mp4)
+
+A year on a River Bend farm in 95 seconds. Click the image to play it.
 
 ## Screenshots
 

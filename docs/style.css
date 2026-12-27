@@ -55,6 +55,10 @@ nav .logo{padding-left:0;display:flex;align-items:center;gap:10px;font-weight:70
 #spring:checked~.dock [for=spring],#summer:checked~.dock [for=summer],#autumn:checked~.dock [for=autumn],#winter:checked~.dock [for=winter]{background:var(--corn);color:#1b3323}
 #spring:focus-visible~.dock [for=spring],#summer:focus-visible~.dock [for=summer],#autumn:focus-visible~.dock [for=autumn],#winter:focus-visible~.dock [for=winter]{outline:3px solid #fff;outline-offset:2px}
 
+/* videó */
+.video{padding-bottom:0}
+.video video{display:block;width:100%;height:auto;aspect-ratio:16/9;margin-top:36px;border-radius:14px;background:var(--soft);box-shadow:0 14px 34px #0e1c13aa}
+
 /* növények */
 .crops{display:grid;grid-template-columns:repeat(3,1fr);gap:36px 40px;margin-top:44px}
 .crops>li{display:grid;grid-template-columns:64px 1fr;gap:16px}
