@@ -98,6 +98,17 @@
     { rep: 14, name: 'Market town', perk: 'A wholesale market opens: selling a lot lowers prices half as much.' },
     { rep: 24, name: 'Town', perk: 'Your own shop on the main square: processed goods sell for 10% more.' },
   ];
+  // Mi látszik a faluból az egyes szinteken. show: a házak hányada; pave: 1 a főutca, 2 minden utca kövezett; tall: az emeletes házak aránya
+  D.TOWN = {
+    look: [{ show: .16, pave: 0, tall: 0 }, { show: .34, pave: 0, tall: 0 }, { show: .55, pave: 1, tall: 0 }, { show: .78, pave: 2, tall: .4 }, { show: 1, pave: 2, tall: 1 }],
+    // épület, x, y, szélesség, mélység, ettől a szinttől, eddig a szintig; a helyükre soha nem kerül lakóház
+    sites: [['haranglab', 38, 7, 1, 1, 0, 0], ['church', 38, 7, 1, 1, 1], ['raktar', 44, 7, 2, 2, 0], ['vasar', 44, 10, 2, 2, 1], ['iskola', 34, 7, 2, 2, 2], ['uzletek', 37, 11, 2, 2, 2], ['csarnok', 39, 11, 3, 2, 3], ['stand', 39, 7, 1, 1, 3], ['stand', 41, 8, 1, 1, 3], ['varoshaza', 40, 5, 2, 2, 4], ['kut', 39, 8, 1, 1, 4], ['sajatbolt', 37, 8, 1, 1, 4]],
+    folk: [3, 7, 13, 21, 32], // járókelők száma szintenként
+    stops: [[45, 9], [43, 9], [41, 9]], // itt rakodnak le a teherautók, a raktár előtt
+    clear: [[43, 10], [46, 10]], // beépítetlen telkek, hogy ne takarják el a rakodást
+    square: [39, 7, 3, 2, 3], // a főtér: x, y, szélesség, mélység, ettől a szinttől
+    lamps: [[33, 4], [36, 4], [39, 4], [42, 4], [45, 4], [36, 6], [42, 6], [33, 9], [36, 9], [39, 9], [42, 9], [46, 9], [36, 11], [42, 11], [33, 13], [36, 13], [39, 13], [42, 13], [45, 13]],
+  };
   // Forgatókönyvek: years: eddig kell teljesíteni; rain, heat: időjárás; debt, cash: indulás; bio: ökológiai szabályok
   D.SCENARIOS = {
     free:     { name: 'Free play', desc: 'No deadline. Build the farm at your own pace.' },

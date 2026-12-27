@@ -40,6 +40,38 @@ test('falu: szintlépés, éves szerződés, elmaradt szállítás', () => {
   const rep = s.rep; s.stock.buza = 5; days(s, 30); ok.equal(s.supply.length, 0); ok.equal(s.rep, rep + 3); ok.equal(s.stats.supply, 1);
   s.supply = [{ id: 9, who: 'The supermarket', crop: 'dinnye', q: 5, price: 80, left: 12, miss: 0, on: true, exp: 0 }]; days(s, 90); ok.equal(s.supply.length, 0); ok.equal(s.rep, rep);
 });
+test('falu: minden szintlépés látszik, és semmi nem áll úton vagy egymáson', () => {
+  for (const m in D.MAPS) for (let seed = 1; seed < 9; seed++) {
+    const s = Sim.newGame(m, seed), before = JSON.stringify(s); let last = null;
+    D.VILLAGE.forEach((v, l) => {
+      s.lvl = l; s.rep = v.rep; const t = Sim.town(s), kinds = new Set(t.list.map(o => o.t).filter(k => !/^[he]\d$/.test(k))), used = new Set(), homes = t.list.length - kinds.size;
+      for (const o of t.list) for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) { const i = Sim.at(x, y); ok.ok(!s.road[i], o.t + ' úton'); ok.ok(!used.has(i), o.t + ' máson'); used.add(i); }
+      const depot = t.list.find(o => o.t === 'raktar'); ok.ok(depot && D.TOWN.stops[0][0] >= depot.x && D.TOWN.stops[0][0] < depot.x + depot.w && D.TOWN.stops[0][1] === depot.y + depot.h, 'a teherautó a raktár előtt áll meg'); for (const q of D.TOWN.stops) ok.ok(s.road[Sim.at(...q)]);
+      for (const [x, y] of D.TOWN.lamps) ok.ok(s.road[Sim.at(x, y)]);
+      if (last) { ok.ok([...kinds].some(k => !last.kinds.has(k)), 'nincs új épület: ' + v.name); ok.ok(homes > last.homes); } last = { kinds, homes };
+      const n = t.list.length; s.rep = 0; ok.equal(Sim.town(s).list.length, n); // elvesztett hírnévvel sem tűnik el ház
+    });
+    s.lvl = s.rep = 0; ok.equal(JSON.stringify(s), before);
+  }
+});
+test('teherautó: eladáskor és szállításkor megrakva a faluba megy, lerakodik, üresen hazatér', () => {
+  const run = (go, load) => {
+    const s = game(); for (const f of s.fields) f.auto = {}; go(s); const cash = s.cash; ok.equal(s.trucks.length, 0); const seq = []; let far = null;
+    for (let i = 0; i < 400; i++) { Sim.step(s, .025); const t = s.trucks[0]; const k = t ? t.st + ':' + t.load : '-'; if (seq.at(-1) !== k) seq.push(k); if (t && t.st === 'stop') far = [t.x, t.y]; if (t && t.st !== 'stop') ok.ok(s.road[Sim.at(Math.round(t.x), Math.round(t.y))] || t.y > 20, 'letért az útról'); }
+    ok.deepEqual(seq, ['out:' + load, 'stop:' + load, 'back:', '-']); ok.ok(D.TOWN.stops.some(q => q[0] === far[0] && q[1] === far[1])); ok.ok(cash > 1e5);
+  };
+  run(s => { s.stock.buza = 50; ok.ok(Sim.sell(s, 'buza', 50).ok); }, 'gabona'); run(s => { s.stock.alma = .1; ok.ok(Sim.sell(s, 'alma', .1).ok); }, 'lada'); // a mennyiség nem számít
+  run(s => { s.stock.sajt = 5; s.contracts = [{ id: 1, who: 'The bakery', crop: 'sajt', q: 5, pay: 100, due: 1e6, on: true }]; ok.ok(Sim.deliver(s, 1).ok); }, 'aru');
+});
+test('teherautó: eladásonként pontosan egy indul, árumozgás nélkül és automatikus eladáskor egy sem', () => {
+  const fresh = () => { const s = game(); for (const f of s.fields) f.auto = {}; return s; }, count = (s, n, each) => { const ids = new Set(); for (let i = 0; i < n; i++) { if (each) each(i); Sim.step(s, .1); for (const t of s.trucks) ids.add(t.id); } return ids.size; };
+  ok.equal(count(fresh(), 300), 0); const a = fresh(); a.stock.buza = 100; ok.equal(count(a, 300, i => { if (i < 5) Sim.sell(a, 'buza', 20); }), 5); ok.equal(a.trucks.length + a.haul.length, 0);
+  const n = fresh(); ok.equal(Sim.sell(n, 'buza', 5).ok, false); ok.equal(count(n, 50), 0);
+  const b = fresh(); b.rules = { tojas: { on: true, min: 0 } }; ok.equal(count(b, 300, () => { b.stock.tojas = 1; }), 0); ok.ok(b.stats.sold > 0 && b.haul.length === 0); b.stock.buza = 5; ok.equal(count(b, 5, i => { if (!i) Sim.sell(b, 'buza', 5); }), 1);
+  const h = fresh(), f = land(h, 'pasture', 4, 4); h.rules = {}; Sim.buyAnimals(h, f.id, 'tehen', 10); h.stock.alma = 1e4; ok.equal(count(h, 100), 0); ok.ok(h.stats.sold > 0); // a tele raktárból kiszoruló tej sem indít
+  const c = fresh(); c.stock.buza = 30; for (let i = 0; i < 3; i++) Sim.sell(c, 'buza', 10); Sim.step(c, .5); const d = JSON.parse(JSON.stringify(c)); days(d, 25); ok.equal(d.trucks.length + d.haul.length, 0);
+  for (const haul of [undefined, null, { q: 1, top: 1, load: 'lada', day: 1, now: true }]) { const o = JSON.parse(JSON.stringify(fresh())); o.haul = haul; delete o.trucks; days(o, 1); o.stock.buza = 5; Sim.sell(o, 'buza', 5); Sim.step(o, .5); ok.equal(o.trucks.length, 1); sane(o); } // korábbi mentések
+});
 test('januárban a tavalyi termés alapján jönnek ajánlatok', () => { const s = game(); s.lvl = 2; s.made = { buza: 200, liszt: 30 }; s.day = 359; s.supply = []; days(s, 1); ok.ok(s.supply.length > 0); for (const c of s.supply) ok.ok(c.q > 0 && c.q * 12 < 100 && c.price > 0); });
 test('terményverseny augusztus 20-án: a jó minőség díjat ér', () => {
   const s = game(); s.lvl = 1; s.rep = 3; s.stock.buza = 5; s.qual.buza = 1; s.fair.entry = 'buza'; s.day = 7 * 30 + 18; days(s, 1); ok.equal(s.fair.last.place, 1); ok.equal(s.rep, 6); ok.equal(Sim.fairScore(s, 'buza'), 90);

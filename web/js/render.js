@@ -115,8 +115,22 @@
     olajuto(c) { box(c, .1, .25, 0, 1.3, 1.4, 20, '#b8644a'); gable(c, .1, .25, 20, 1.3, 1.4, 14, '#6e4a3c', '#b8644a'); cyl(c, 1.7, .7, 0, .2, 28, '#c3ccd6', 6); cyl(c, 1.7, 1.3, 0, .2, 28, '#c3ccd6', 6); },
     pince(c) { dot(c, ...iso(.6, .5), 26, '#6f9d4a', 14); box(c, 1, .15, 0, .85, .75, 14, '#fbf6e8'); gable(c, 1, .15, 14, .85, .75, 11, '#b9503a', '#fbf6e8'); win(c, 1.25, .9, 0, .3, 11, '#6b4630'); },
     sajtmuhely(c) { box(c, .1, .3, 0, 1.4, 1.3, 20, '#fbf6e8'); gable(c, .1, .3, 20, 1.4, 1.3, 15, '#b9503a', '#fbf6e8'); win(c, .7, 1.6, 0, .25, 13, '#6b4630'); cyl(c, 1.75, .9, 0, .18, 22, '#c3ccd6', 4); },
+    // a falu szintjeihez tartozó épületek egyszerűsített rajza
+    haranglab(c) { for (const [a, b] of [[.28, .28], [.72, .28], [.28, .72], [.72, .72]]) line(c, ...iso(a, b), ...iso(.5 + (a - .5) * .5, .5 + (b - .5) * .5, 36), '#7a5638', 2.4); const a = iso(.24, .76, 36), b = iso(.76, .76, 36), d = iso(.76, .24, 36), t = iso(.5, .5, 58); poly(c, [a, b, t], '#8c5a48'); poly(c, [b, d, t], '#6e4538'); },
+    vasar(c) { cyl(c, .78, .75, 0, .42, 18, '#f3efe2'); const [x, y] = iso(.78, .75, 18); for (let i = 0; i < 6; i++) poly(c, [[x - 22 + i * 7.3, y + 4], [x - 14.7 + i * 7.3, y + 4], [x, y - 24]], i % 2 ? '#f3efe2' : '#d8432f'); box(c, 1.2, 1.25, 0, .6, .4, 9, '#a07850', '#3f9b57'); box(c, .25, 1.5, 0, .6, .4, 9, '#a07850', '#4c78c0'); },
+    raktar(c) { box(c, .1, .5, 0, 1.75, 1, 27, '#a07850'); gable(c, .1, .5, 27, 1.75, 1, 14, '#5569b5', '#a07850'); box(c, .1, 1.5, 0, 1.75, .27, 5, '#b9b3a6'); for (const x of [.3, 1]) win(c, x, 1.5, 6, .4, 16, '#2c8a50'); box(c, 1.5, 1.55, 5, .2, .2, 6, '#c98b4a'); },
+    iskola(c) { box(c, .1, .5, 0, 1.7, 1, 24, '#f1dcae'); gable(c, .1, .5, 24, 1.7, 1, 17, '#b9503a', '#f1dcae'); for (const x of [.25, .5, 1.25, 1.5]) win(c, x, 1.5, 9, .15, 11, '#33448f'); win(c, .87, 1.5, 0, .2, 15, '#6b4630'); },
+    uzletek(c) { for (let i = 0; i < 3; i++) { box(c, .1 + i * .6, .4, 0, .6, 1, 28, WALLS[i + 1]); gable(c, .1 + i * .6, .4, 28, .6, 1, 14, ROOFS[i], WALLS[i + 1]); win(c, .16 + i * .6, 1.4, 2, .48, 12, '#33448f'); win(c, .13 + i * .6, 1.4, 15, .54, 5, ['#d8432f', '#4c78c0', '#3f9b57'][i]); } },
+    csarnok(c) { box(c, .1, .45, 0, 2.75, 1.3, 28, '#a8523c'); gable(c, .1, .45, 28, 2.75, 1.3, 17, '#5569b5', '#a8523c'); for (let i = 0; i < 5; i++) win(c, .25 + i * .53, 1.75, 1, .33, 19, '#33448f'); },
+    stand(c) { box(c, .15, .3, 0, .7, .4, 9, '#a07850'); box(c, .1, .22, 18, .8, .55, 3, '#d8432f', '#f3efe2'); },
+    varoshaza(c) { box(c, .1, .4, 0, 1.75, 1.15, 40, '#f1dcae'); gable(c, .1, .4, 40, 1.75, 1.15, 16, '#b9503a', '#f1dcae'); for (const x of [.25, .5, 1.25, 1.5]) for (const z of [7, 25]) win(c, x, 1.55, z, .15, 10, '#33448f'); box(c, .75, 1.2, 0, .45, .45, 68, '#f1dcae'); win(c, .87, 1.65, 0, .2, 15, '#6b4630'); const [x, y] = iso(.97, 1.65, 58); dot(c, x, y, 5, '#fff'); const a = iso(.72, 1.68, 68), b = iso(1.23, 1.68, 68), d = iso(1.23, 1.17, 68), t = iso(.97, 1.42, 92); poly(c, [a, b, t], '#4f8a7c'); poly(c, [b, d, t], '#38685f'); },
+    sajatbolt(c) { emeletes(c, '#fbf6e8', '#b9503a'); win(c, .15, .85, 14, .66, 5, '#3f9b57'); },
+    kut(c) { cyl(c, .5, .5, 0, .34, 6, '#cfc8b8'); const [x, y] = iso(.5, .5, 6); dot(c, x, y, 12, '#59a3d8', 6); line(c, x, y, x, y - 14, '#d9effa', 2); },
+    lampa(c) { line(c, 0, 0, 0, -28, '#2c2f3b', 1.6); dot(c, 0, -30, 2.4, '#fff3b8'); },
+    e0(c) { emeletes(c, '#f1dcae', '#b9503a'); }, e1(c) { emeletes(c, '#f5d3c0', '#5a6ca8'); }, e2(c) { emeletes(c, '#dbe7cf', '#b04a3a'); },
     church(c) { box(c, .25, .3, 0, .7, .42, 17, '#fbf3df'); gable(c, .25, .3, 17, .7, .42, 11, '#a84a3c', '#fbf3df'); box(c, .02, .34, 0, .32, .32, 38, '#fbf3df'); win(c, .12, .66, 25, .1, 7, '#24326b'); const a = iso(0, .68, 38), b = iso(.36, .68, 38), d = iso(.36, .32, 38), t = iso(.18, .5, 66); poly(c, [a, b, t], '#4f8a7c'); poly(c, [b, d, t], '#38685f'); line(c, t[0], t[1], t[0], t[1] - 6, '#e0b040', 1.2); line(c, t[0] - 2, t[1] - 4, t[0] + 2, t[1] - 4, '#e0b040', 1.2); },
   };
+  function emeletes(c, wall, roof) { box(c, .1, .15, 0, .8, .7, 30, wall); gable(c, .1, .15, 30, .8, .7, 12, roof, wall); for (const z of [4, 18]) for (const x of [.2, .6]) win(c, x, .85, z, .15, 8, '#33448f'); win(c, .42, .85, 0, .12, 10, '#6b4630'); }
   function house(v) { return Photo.sprite('h' + v) || sprite('h' + v, 90, 110, 45, 74, c => { const w = v % 2 ? .78 : .66, h = 12 + (v % 3) * 3; box(c, .11, .16, 0, w, .66, h, WALLS[v]); gable(c, .11, .16, h, w, .66, 11, ROOFS[v], WALLS[v]); win(c, .2, .82, 4, .14, 6, '#33448f'); win(c, .56, .82, 4, .14, 6, '#33448f'); win(c, .4, .82, 0, .11, 8.5, '#6b4630'); win(c, .11 + w, .6, 4, .2, 6, '#33448f', 1); box(c, .28, .3, h + 5, .09, .09, 9, '#a5563f'); }); }
   const bsprite = t => Photo.sprite(t) || (t === 'church' ? sprite('church', 110, 150, 50, 90, DRAW.church) : sprite('b' + t, 220, 200, 100, 90, DRAW[t]));
 
@@ -249,6 +263,46 @@
     if (Math.random() < DT * 7) puff(...(d.kind === 'traktor' ? at(.24, -m.near * .06) : at(-.7, 0)), (d.kind === 'traktor' ? .76 : .56) * k * UP, '#8f95a5', .9, .32);
     if (work && Math.random() < DT * 12 && j.type !== 'spray') puff(...at(d.kind === 'traktor' ? -.9 : -.8, Math.random() * .6 - .3), 2, j.type === 'harvest' ? '#ecd9a2' : '#c9a987', 1.5, .3);
   }
+  // --- teherautó: az út jobb oldalán halad, a raktár felőli oldalon parkol, a hazatérő kikerüli a parkolókat ---
+  const lanes = new Map();
+  function truck(v) {
+    let [a, ox, oy] = lanes.get(v.id) || [v.a, 0, 0]; a += Math.atan2(Math.sin(v.a - a), Math.cos(v.a - a)) * Math.min(1, DT * 8);
+    const i = Sim.at(Math.round(v.x), Math.round(v.y)), sq = v.y === 9 && v.x > 36.5, w = S.terr[i] === 1 ? .08 : !S.road[i] ? 0 : v.st === 'stop' ? -.32 : sq && v.st === 'back' ? -.2 : .2, e = Math.min(1, DT * 6); ox += (-Math.sin(v.a) * w - ox) * e; oy += (Math.cos(v.a) * w - oy) * e; if (!lanes.has(v.id) && lanes.size > 50) lanes.clear(); lanes.set(v.id, [a, ox, oy]);
+    const x = v.x + .5 + ox, y = v.y + .5 + oy;
+    if (Photo.state === 'ok') Photo.vehicle(g, 'teher' + (v.load ? '_' + v.load : ''), a, (v.x * Math.cos(v.a) + v.y * Math.sin(v.a)) * 14, x, y, 1, 0, null, cam.z * dpr);
+    else {
+      const m = rig(x, y, a, 1, 0), roll = v.x + v.y, bed = () => { m.block(-.66, .2, -.23, .23, .2, .33, '#2c8a50', { top: v.load ? { gabona: '#d8b45a', lada: '#d8432f', aru: '#e6d8bf' }[v.load] : '#5d4229' }); if (v.load) m.block(-.6, .14, -.19, .19, .33, .45, { gabona: '#d8b45a', lada: '#c98b4a', aru: '#e6d8bf' }[v.load]); }, cab = () => { m.block(.25, .62, -.21, .21, .14, .36, '#2c8a50'); m.block(.27, .54, -.19, .19, .36, .54, GLASS, { top: '#f3f1e6' }); };
+      for (const u of [.43, -.42]) m.wheel(u, -m.near * .19, .105, .07, '#f3f1e6', roll); if (m.front) { bed(); cab(); } else { cab(); bed(); } for (const u of [.43, -.42]) m.wheel(u, m.near * .19, .105, .07, '#f3f1e6', roll);
+    }
+    if (DT && v.st !== 'stop' && Math.random() < DT * 5) puff(x - Math.cos(a) * .66, y - Math.sin(a) * .66, 4, '#8f95a5', .8, .26);
+  }
+
+  // --- járókelők: az utcák szélén sétálnak, a főtéren elidőznek; csak látvány, nem mentődik ---
+  let folk = { houses: null, list: [] };
+  const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]], EDGE = .41;
+  function street(x, y) { return x >= 33 && x < 47 && y >= 2 && y < 14 && S.road[Sim.at(x, y)]; }
+  function stroll(p) { // a következő pont: az úton tovább, vissza csak zsákutcából
+    if (p.sq) { const free = p.mid ? p.sq : p.sq.slice(0, 1), [x, y] = free[Math.floor(Math.random() * free.length)]; p.mid = !p.mid; p.to = [x + .15 + Math.random() * .7, y + .15 + Math.random() * .7]; p.wait = Math.random() < .5 ? 1 + Math.random() * 5 : 0; return; }
+    const o = [0, 1, 2, 3].filter(d => street(p.x + DIRS[d][0], p.y + DIRS[d][1])), f = o.filter(d => d !== (p.d + 2) % 4), l = f.length ? f : o; if (!l.length) { p.dead = true; return; }
+    p.d = l.includes(p.d) && Math.random() < .55 ? p.d : l[Math.floor(Math.random() * l.length)]; const [a, b] = DIRS[p.d]; p.x += a; p.y += b; p.to = [p.x + .5 - b * p.edge, p.y + .5 + a * p.edge]; p.wait = Math.random() < .08 ? 1 + Math.random() * 3 : 0;
+  }
+  function walk(dt, town, add, vis) {
+    if (folk.houses !== S.houses || folk.lvl !== S.lvl) folk = { houses: S.houses, lvl: S.lvl, list: [] }; // szintlépéskor a tér beépítése is változik
+    const L = folk.list, n = D.TOWN.folk[S.lvl], out = n * (S.wx.rain > 0 ? .35 : S.wx.temp < 0 ? .6 : 1);
+    if (L.length < n) { const st = []; for (let y = 2; y < 14; y++) for (let x = 33; x < 47; x++) if (street(x, y)) st.push([x, y]); while (st.length && L.length < n) {
+      const [x, y] = st[Math.floor(Math.random() * st.length)], p = { k: (L.length + (L.length >> 2)) % 4, x, y, d: Math.floor(Math.random() * 4), edge: EDGE - Math.random() * .06, v: .2 + Math.random() * .1, a: 0, al: 0, st: Math.random() * 4, wait: 0 };
+      if (town.square && L.length % 4 === 3) { const [qx, qy, w, h] = town.square, all = []; for (let j = qy; j < qy + h; j++) for (let i = qx; i < qx + w; i++) if (!town.tiles.has(Sim.at(i, j))) all.push([i, j]); const hub = all.find(([i, j]) => all.filter(([u, v]) => Math.abs(u - i) + Math.abs(v - j) === 1).length > 1) || all[0]; if (hub) p.sq = [hub, ...all.filter(([u, v]) => Math.abs(u - hub[0]) + Math.abs(v - hub[1]) === 1)]; } // középről minden szabad mező egyenesen elérhető
+      stroll(p); [p.px, p.py] = p.to; stroll(p); L.push(p);
+    } }
+    L.length = Math.min(L.length, n);
+    L.forEach((p, i) => {
+      p.al = Math.max(0, Math.min(1, p.al + (i < out ? dt : -dt))); if (p.dead || !p.al && i >= out) return;
+      const dx = p.to[0] - p.px, dy = p.to[1] - p.py, d = Math.hypot(dx, dy), go = p.v * dt * (p.k === 2 ? 1.25 : 1); let still = false;
+      if (d > go) { p.px += dx / d * go; p.py += dy / d * go; p.a = Math.atan2(dy, dx); p.st += go * 13; } else if ((p.wait -= dt) > 0) still = true; else stroll(p);
+      if (!vis(p.px - .5, p.py - .5)) return;
+      add(Math.floor(p.px) + Math.floor(p.py) + .4, () => { g.globalAlpha = p.al; const [x, y] = iso(p.px, p.py); if (Photo.state === 'ok') Photo.animal(g, 'ember' + p.k, p.a, still ? 4 : Math.floor(p.st) & 3, x, y, cam.z * dpr); else { line(g, x, y, x, y - 4, '#2c2f3b', 1.8); line(g, x, y - 4, x, y - 8, ['#3f62b5', '#d8432f', '#e0a52c', '#cfc8b8'][p.k], 2.8); dot(g, x, y - 10, 1.6, '#e9b98f'); } g.globalAlpha = 1; });
+    });
+  }
   let soft = new Map(); // puha szélű füst- és porfelhő
   function cloud(x, y, r, col) { let c = soft.get(col); if (!c) { c = document.createElement('canvas'); c.width = c.height = 48; const k = c.getContext('2d'), q = k.createRadialGradient(24, 24, 0, 24, 24, 24); q.addColorStop(0, col); q.addColorStop(.45, col + '99'); q.addColorStop(1, col + '00'); k.fillStyle = q; k.fillRect(0, 0, 48, 48); soft.set(col, c); } r *= 2.3; g.drawImage(c, x - r, y - r, r * 2, r * 2); }
   function puff(x, y, z, col, r, al) { if (bits.length < 160) bits.push({ x, y, z, col, al, t: 1, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, r: r * (.8 + Math.random() * .7) }); }
@@ -268,14 +322,14 @@
     S = state; T += dt; DT = alpha === 0 ? 0 : dt; const q = Sim.date(S); setMonth(q.m); snow += ((S.wx.temp < 0 && (S.wx.kind === 'snow' || snow > .3) ? 1 : 0) - snow) * Math.min(1, dt * .8);
     if (R.fly) { const k = Math.min(1, dt * 7); cam.x += (R.fly[0] - cam.x) * k; cam.y += (R.fly[1] - cam.y) * k; if (Math.hypot(R.fly[0] - cam.x, R.fly[1] - cam.y) < 1) R.fly = null; }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); const sky = g.createLinearGradient(0, 0, 0, H), gray = S.wx.rain > 0 ? .5 : 0; sky.addColorStop(0, mix('#a9c8ea', '#8a97ad', gray)); sky.addColorStop(1, mix('#e8eff6', '#bcc6d2', gray)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    if (Photo.state === 'load') return; const photo = Photo.state === 'ok', shown = 9 + Math.floor(S.rep * 1.5);
+    if (Photo.state === 'load') return; const photo = Photo.state === 'ok', town = Sim.town(S);
     g.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (W / 2 - cam.x * cam.z), dpr * (H / 2 - cam.y * cam.z)); g.lineCap = g.lineJoin = 'round';
     const A = iso(0, N), B = iso(N, N), C = iso(N, 0), dn = (p, h) => [p[0], p[1] + h]; // a terepasztal pereme
     poly(g, [A, B, dn(B, 46), dn(A, 46)], '#8a6448'); poly(g, [B, C, dn(C, 46), dn(B, 46)], '#6d4c38'); poly(g, [A, B, dn(B, 9), dn(A, 9)], lit(GRASS[month], -.22)); poly(g, [B, C, dn(C, 9), dn(B, 9)], lit(GRASS[month], -.36)); poly(g, [dn(A, 24), dn(B, 24), dn(B, 28), dn(A, 28)], '#a57d5b'); poly(g, [dn(B, 24), dn(C, 24), dn(C, 28), dn(B, 28)], '#805c45');
     const fm = new Map(S.fields.map(f => [f.id, f])), jm = new Map(); for (const j of S.jobs) if (j.i > 0 && !jm.has(j.field)) jm.set(j.field, j);
     const ord = new Map(), add = (k, fn) => { const l = ord.get(k); l ? l.push(fn) : ord.set(k, [fn]); };
     const vis = (x, y) => { const [a, b] = toScreen(x + .5, y + .5); return a > -60 * cam.z && a < W + 60 * cam.z && b > -30 * cam.z && b < H + 90 * cam.z; };
-    if (photo) { Photo.ground(g, S, cam, W, H, dpr, month, snow, shown); photoTiles(); } else plainTiles();
+    if (photo) { Photo.ground(g, S, cam, W, H, dpr, month, snow, town); photoTiles(); } else plainTiles();
     function layerTile(f, x, y, px, py) {
       if (f && f.kind === 'arable' && LAYER[R.layer]) { const [a, b, v] = LAYER[R.layer](f); add(x + y + .5, () => { g.globalAlpha = .72; poly(g, [[px, py], [px + 32, py + 16], [px, py + 32], [px - 32, py + 16]], mix(a, b, Math.max(0, Math.min(1, v)))); g.globalAlpha = 1; }); }
     }
@@ -345,8 +399,11 @@
     }
     const roofSnow = (n, x, y) => { if (photo && snow > .02) { g.globalAlpha = Math.min(1, snow); blit(Photo.sprite(n + '_ho'), ...iso(x, y)); g.globalAlpha = 1; } }; // hó a tetőkön, a talajéval együtt nő és olvad
     for (const b of S.buildings) { const d = D.BUILDINGS[b.type]; add(b.x + b.y + d.w + d.h - 2 + .3, () => { if (mk && mk.t === 'bld' && mk.id === b.id) halo(photo && snow > .02 ? [bsprite(b.type), Photo.sprite(b.type + '_ho')] : [bsprite(b.type)], ...iso(b.x, b.y), mk.col); blit(bsprite(b.type), ...iso(b.x, b.y)); roofSnow(b.type, b.x, b.y); }); }
-    S.houses.forEach((h, i) => { if (i < shown) add(h.x + h.y + .3, () => { blit(h.v === 'church' ? bsprite('church') : house(h.v), ...iso(h.x, h.y)); roofSnow(h.v === 'church' ? 'church' : 'h' + h.v, h.x, h.y); }); });
+    for (const o of town.list) add(o.x + o.y + o.w + o.h - 2 + .3, () => { blit(o.t[0] === 'h' && o.t.length === 2 ? house(+o.t[1]) : bsprite(o.t), ...iso(o.x, o.y)); roofSnow(o.t, o.x, o.y); });
+    for (const [x, y] of town.lamps) add(x + y - .2, () => { blit(bsprite('lampa'), ...iso(x + .9, y + .1)); roofSnow('lampa', x + .9, y + .1); });
     for (const v of S.vehicles) if (v.st !== 'park' && !(v.hold > 0)) add(Math.round(v.x) + Math.round(v.y) + .6, () => vehicle(v));
+    for (const v of S.trucks || []) add(Math.round(v.x) + Math.round(v.y) + .6, () => truck(v));
+    walk(dt, town, add, vis);
     for (const e of S.fx) add(e.type === 'hail' ? 1e5 : Math.floor(e.x + e.y) + .8, () => {
       const [x, y] = iso(e.x, e.y);
       if (e.type === 'twister') for (let i = 0; i < 16; i++) { const a = T * 9 + i * .8, r = 4 + i * 2.5; g.fillStyle = `rgba(${95 + i * 4},${100 + i * 4},${120 + i * 4},.42)`; g.beginPath(); g.ellipse(x + Math.sin(a) * (2 + i * .5), y - i * 9, r, r * .4, 0, 0, 7); g.fill(); }
@@ -379,7 +436,7 @@
     tileMark(false);
   }
   function minimap(c, state) {
-    const k = c.getContext('2d'), n = c.width / N, sale = '#ffffff40'; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, f = state.fid[i] && Sim.fieldById(state, state.fid[i]); k.fillStyle = state.road[i] ? '#eadbb4' : state.bid[i] ? '#c65a3e' : state.terr[i] === 1 ? '#4a93cf' : f ? (f.kind === 'pasture' ? '#a9d27a' : Sim.isRipe(f) ? '#f0b429' : f.crop ? '#4f9a45' : '#8a5f3f') : state.terr[i] === 2 ? '#5c8f4c' : GRASS[Math.max(0, month)]; k.fillRect(x * n, y * n, n + .5, n + .5); if (!Sim.owns(state, x, y)) { k.fillStyle = '#2b51342e'; k.fillRect(x * n, y * n, n + .5, n + .5); } }
+    const seen = Sim.town(state).tiles, k = c.getContext('2d'), n = c.width / N, sale = '#ffffff40'; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, f = state.fid[i] && Sim.fieldById(state, state.fid[i]); k.fillStyle = state.road[i] ? '#eadbb4' : state.bid[i] > 0 || seen.has(i) ? '#c65a3e' : state.terr[i] === 1 ? '#4a93cf' : f ? (f.kind === 'pasture' ? '#a9d27a' : Sim.isRipe(f) ? '#f0b429' : f.crop ? '#4f9a45' : '#8a5f3f') : state.terr[i] === 2 ? '#5c8f4c' : GRASS[Math.max(0, month)]; k.fillRect(x * n, y * n, n + .5, n + .5); if (!Sim.owns(state, x, y)) { k.fillStyle = '#2b51342e'; k.fillRect(x * n, y * n, n + .5, n + .5); } }
     k.strokeStyle = '#fff'; k.lineWidth = 2; k.beginPath(); [[0, 0], [W, 0], [W, H], [0, H]].forEach(([a, b], i) => { const [x, y] = toTile(a, b); i ? k.lineTo(x * n, y * n) : k.moveTo(x * n, y * n); }); k.closePath(); k.stroke();
   }
   function icon(id) { // terménykép a paneleken, a táblák rajzaiból

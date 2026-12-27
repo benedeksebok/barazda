@@ -17,7 +17,7 @@
 
   // ---------- új játék ----------
   // a 2.0-ban jött mezők; a régi mentések is innen kapják meg őket
-  const extras = () => ({ rules: { tej: { on: true }, gyapju: { on: true }, tojas: { on: true }, hus: { on: true } }, qual: {}, age: {}, made: {}, madeLast: {}, sold: {}, manure: 0, tech: {}, lvl: 0, supply: [], fair: { entry: null, last: null, won: null }, autoServ: false });
+  const extras = () => ({ rules: { tej: { on: true }, gyapju: { on: true }, tojas: { on: true }, hus: { on: true } }, qual: {}, age: {}, made: {}, madeLast: {}, sold: {}, manure: 0, tech: {}, lvl: 0, supply: [], trucks: [], haul: [], fair: { entry: null, last: null, won: null }, autoServ: false });
   const scen = s => D.SCENARIOS[s.scen] || D.SCENARIOS.free;
   function newGame(mapId, seed, scenId = 'free') {
     const M = D.MAPS[mapId];
@@ -383,6 +383,25 @@
       }
     }
   }
+  // ---------- teherautó: az eladott áruval a faluba megy, üresen jön vissza; csak látvány, a pénz az eladáskor megjön ----------
+  const LOAD = { buza: 'gabona', repce: 'gabona', kukorica: 'gabona', napraforgo: 'gabona', szoja: 'gabona' };
+  function ship(s, id) { // kézi eladásonként és szállításonként egy teherautó; az automatikus eladáshoz és a raktárból kiszoruló áruhoz nem indul
+    if (!Array.isArray(s.haul)) s.haul = []; s.trucks ||= [];
+    s.haul.push({ load: LOAD[id] || (D.GOODS[id] || id === 'lucerna' ? 'aru' : 'lada') });
+  }
+  function dispatch(s) { // az induló teherautók egymás után, távolságot tartva hagyják el a gépszínt
+    if (!Array.isArray(s.haul) || !s.haul.length || s.day < (s.gate || 0)) return; const h = s.haul.shift(); if (h.auto) return; const S = D.TOWN.stops, last = s.trucks.at(-1), stop = last ? (last.stop + 1) % S.length : 0;
+    const [x, y] = homeOf(s), path = route(s, x, y, ...S[stop]); if (!path) return; // ha nincs járható út, a vevő maga jön érte
+    s.trucks.push({ id: s.nextId++, x, y, a: path[1] ? Math.atan2(path[1][1] - y, path[1][0] - x) : 0, st: 'out', stop, load: h.load, path, t: .5 }); s.gate = s.day + GAP;
+  }
+  function stepTruck(s, v, t) {
+    let guard = 400;
+    while (t > 1e-6 && v.st !== 'done' && guard--) {
+      if (v.st === 'stop') { const w = Math.min(v.t, t); v.t -= w; t -= w; if (v.t > 1e-9) return; v.path = route(s, v.x, v.y, ...homeOf(s)); v.load = ''; v.st = v.path ? 'back' : 'done'; continue; }
+      const p = v.path[0]; if (!p) { v.st = v.st === 'out' ? 'stop' : 'done'; continue; }
+      t = moveTo(v, p[0], p[1], s.road[at(p[0], p[1])] ? 14 : 8 * grip(s), t); if (t < 0) return; v.path.shift();
+    }
+  }
   const isRipe = f => !!f.crop && f.growth >= D.CROPS[f.crop].need && !(D.CROPS[f.crop].perennial && f.age < 1);
   const condOf = f => f.growth > 0 ? f.acc / f.growth : .8;
   function expected(s, f) {
@@ -420,12 +439,12 @@
   function stepMarket(s, id) { const m = s.market[id]; m.f = clamp(m.f + (1 - m.f) * .05 + (rnd(s) - .5) * .085, .6, 1.6); m.glut *= .86; }
   const volume = (s, id) => (D.ITEMS[id].vol || D.CROPS[id].yield * 260) * (s.lvl > 2 ? 2 : 1); // ennyi áru felezné meg az árat
   const cat = id => D.GOODS[id] ? 'Product sales' : 'Crop sales';
-  function sell(s, id, q) {
+  function sell(s, id, q, auto) {
     q = Math.min(q, s.stock[id]); if (!(q > 0)) return { ok: false, why: 'Nothing to sell' };
     const m = s.market[id], vol = volume(s, id), g1 = clamp(m.glut + q / vol * .5, 0, .5);
     const p0 = price(s, id), p1 = p0 * (1 - g1) / (1 - m.glut), v = q * (p0 + p1) / 2;
     m.glut = g1; s.stock[id] -= q; if (s.stock[id] < .05) s.stock[id] = 0;
-    earn(s, cat(id), v); s.stats.sold += v; return { ok: true, v };
+    earn(s, cat(id), v); s.stats.sold += v; if (!auto) ship(s, id); return { ok: true, v };
   }
   function offer(s) {
     const goods = Object.keys(D.GOODS).filter(i => s.stock[i] > 0 || s.made[i] || s.madeLast[i]), ids = Object.keys(D.CROPS).filter(i => i !== 'lucerna'), have = [...ids.filter(i => s.stock[i] > 5 || s.fields.some(f => f.crop === i)), ...goods];
@@ -437,13 +456,13 @@
   }
   function deliver(s, id) {
     const c = s.contracts.find(q => q.id === id); if (!c || s.stock[c.crop] < c.q) return { ok: false, why: 'You don’t have enough stock' };
-    s.stock[c.crop] -= c.q; earn(s, 'Orders', c.pay); s.stats.contracts++; s.contracts = s.contracts.filter(q => q !== c); fame(s, 1); return { ok: true, v: c.pay };
+    s.stock[c.crop] -= c.q; ship(s, c.crop); earn(s, 'Orders', c.pay); s.stats.contracts++; s.contracts = s.contracts.filter(q => q !== c); fame(s, 1); return { ok: true, v: c.pay };
   }
 
   function autoSell(s) { // naponta kis tételekben ad el, hogy ne verje le az árat, és megáll a kért ár alatt
     for (const id in s.rules) {
       const u = s.rules[id]; if (!u.on) continue; const q = Math.min(free(s, id), Math.max(volume(s, id) * .015, .05)); if (!(q > 0) || price(s, id) < (u.min || 0)) continue;
-      const r = sell(s, id, q); if (r.ok) { const a = s.sold[id] ||= [0, 0]; a[0] += q; a[1] += r.v; }
+      const r = sell(s, id, q, true); if (r.ok) { const a = s.sold[id] ||= [0, 0]; a[0] += q; a[1] += r.v; }
     }
   }
 
@@ -471,6 +490,19 @@
   function fame(s, d) { // a falu szintje nem csökken vissza
     s.rep = Math.max(0, s.rep + d); const l = levelOf(s.rep); while (s.lvl < l) { s.lvl++; note(s, 'goal', 'The village has grown: {0}. {1}', ['=' + D.VILLAGE[s.lvl].name, '=' + D.VILLAGE[s.lvl].perk], 38, 9); }
   }
+  // A falu látható része a szint szerint; két szint között a házak száma a hírnévvel nő. Nem mentődik, így a korábbi mentésekben is működik.
+  let seen = {};
+  function town(s) {
+    const T = D.TOWN, l = s.lvl, a = T.look[l], b = T.look[l + 1], lo = D.VILLAGE[l].rep, k = b ? clamp((s.rep - lo) / (D.VILLAGE[l + 1].rep - lo)) : 0;
+    if (seen.houses === s.houses && seen.l === l && seen.k === k) return seen;
+    const lies = (x, y) => T.clear.some(q => q[0] === x && q[1] === y) || T.sites.some(([, a, b, w, h]) => x >= a && y >= b && x < a + w && y < b + h) || x >= T.square[0] && y >= T.square[1] && x < T.square[0] + T.square[2] && y < T.square[1] + T.square[3];
+    const free = s.houses.filter(h => h.v !== 'church' && !lies(h.x, h.y)), n = Math.round(free.length * (a.show + (b ? (b.show - a.show) * k : 0)));
+    const list = free.slice(0, n).map((h, i) => ({ t: (i * 7 % 10) / 10 < a.tall ? 'e' + h.v % 3 : 'h' + h.v, x: h.x, y: h.y, w: 1, h: 1 }));
+    for (const [t, x, y, w, h, from, to = 9] of T.sites) if (l >= from && l <= to) list.push({ t, x, y, w, h });
+    const tiles = new Set(); for (const o of list) for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) tiles.add(at(x, y));
+    const [qx, qy, qw, qh, ql] = T.square;
+    return seen = { houses: s.houses, l, k, list, tiles, key: l * 100 + n, square: l >= ql ? [qx, qy, qw, qh] : null, lamps: l > 3 ? T.lamps : [], paved: (x, y) => a.pave > 0 && x >= 32 && y < 16 && (a.pave > 1 || x === 36 || y === 9) };
+  }
   function offerSupply(s) { // januárban: havi szállítás egy évig, rögzített áron, a tavalyi termelés arányában
     s.supply = s.supply.filter(c => c.on); if (s.lvl < 2) return; const ids = Object.keys(D.ITEMS).filter(i => i !== 'lucerna' && s.madeLast[i] > 0 && !s.supply.some(c => c.crop === i)); let n = 0;
     while (ids.length && n < 3 && s.supply.length < 5) {
@@ -483,7 +515,7 @@
     for (const c of [...s.supply]) {
       if (!c.on) { if (s.day > c.exp) s.supply = s.supply.filter(k => k !== c); continue; }
       const it = '~' + D.ITEMS[c.crop].name;
-      if (s.stock[c.crop] >= c.q - 1e-6) { s.stock[c.crop] = Math.max(0, s.stock[c.crop] - c.q); earn(s, 'Supply contracts', c.q * c.price); s.stats.sold += c.q * c.price; }
+      if (s.stock[c.crop] >= c.q - 1e-6) { s.stock[c.crop] = Math.max(0, s.stock[c.crop] - c.q); ship(s, c.crop); earn(s, 'Supply contracts', c.q * c.price); s.stats.sold += c.q * c.price; }
       else { const v = c.q * c.price * .2; c.miss++; pay(s, 'Supply contracts', v); note(s, 'bad', '{0}: not enough {1} for this month’s delivery, you paid a {2} penalty.', ['=' + c.who, it, { usd: v }]); if (c.miss > 2) { s.supply = s.supply.filter(k => k !== c); fame(s, -3); note(s, 'bad', '{0} cancelled the contract for {1}.', ['=' + c.who, it]); continue; } }
       if (--c.left <= 0) { s.supply = s.supply.filter(k => k !== c); s.stats.supply++; note(s, 'goal', '{0}: a full year of {1} delivered. Your reputation has grown.', ['=' + c.who, it]); fame(s, 3); }
     }
@@ -668,14 +700,15 @@
     while (dt > 0) {
       const next = Math.floor(s.day) + 1, h = Math.min(dt, next - s.day);
       for (const v of s.vehicles) stepVehicle(s, v, h);
+      if (s.trucks?.length) { for (const v of s.trucks) stepTruck(s, v, h); s.trucks = s.trucks.filter(v => v.st !== 'done'); }
       if (s.fx.length) stepFx(s, h);
       s.day += h; dt -= h;
       if (next - s.day < 1e-7) { s.day = next; dayStep(s); }
-      assign(s);
+      assign(s); dispatch(s);
     }
   }
   root.Sim = { newGame, step, date, dateStr, at, inside, area, clamp, owns, parcelOf, parcelState, parcelPrice, buyParcel, fieldById, bldById, near, capacity, used, worth, creditLimit,
     canField, makeField, removeField, canBuild, build, setRoad, plantTree, demolish, buyVehicle, sellVehicle, service, serviceCost, addJob, sowField, cancelJob, jobCost, isRipe, expected, condOf, health, route, tileOf,
-    price, sell, deliver, reserved, buyTech, goalOf, scen, fairScore, levelOf, extras, openMarket, moveJob, rename, buyAnimals, sellAnimals, herdCap, borrow, repay, homeOf, linked, touches, grip };
+    price, sell, deliver, reserved, buyTech, goalOf, scen, fairScore, levelOf, town, extras, openMarket, moveJob, rename, buyAnimals, sellAnimals, herdCap, borrow, repay, homeOf, linked, touches, grip };
   if (typeof module !== 'undefined') module.exports = root.Sim;
 })(globalThis);

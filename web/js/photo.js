@@ -13,16 +13,21 @@
   for (const k of ['virag0', 'virag1', 'virag2', 'bokor']) DEF[k] = [30, 16, 60, 32];
   for (let v = 0; v < 6; v++) { DEF['h' + v] = [36, 44, 72, 80]; DEF['h' + v + '_a'] = [36, 70, 130, 106]; DEF['h' + v + '_ho'] = DEF['h' + v]; }
   for (const k of ['haz', 'geppark', 'silo', 'huto', 'viztorony', 'istallo', 'mehes', 'allomas', 'church', 'malom', 'olajuto', 'pince', 'sajtmuhely']) { const [a, b, w, h] = DEF[k]; DEF[k + '_a'] = [a, b + 40, w + 110, h + 40]; DEF[k + '_ho'] = DEF[k]; }
+  // a falu szintjeihez tartozó épületek (grafika/falu.py)
+  const TOWN = { haranglab: [36, 60, 72, 96], vasar: [78, 46, 160, 116], raktar: [78, 56, 160, 126], iskola: [78, 56, 160, 126], uzletek: [78, 56, 160, 126], csarnok: [78, 56, 192, 144], stand: [36, 32, 72, 68], varoshaza: [78, 92, 160, 164], sajatbolt: [36, 60, 72, 96], kut: [36, 30, 72, 66], lampa: [10, 36, 20, 42], e0: [36, 60, 72, 96], e1: [36, 60, 72, 96], e2: [36, 60, 72, 96] };
+  for (const [k, [a, b, w, h]] of Object.entries(TOWN)) { DEF[k] = DEF[k + '_ho'] = [a, b, w, h]; DEF[k + '_a'] = [a, b + 40, w + 110, h + 40]; }
   const TREE = [48, 92, 96, 100], TS = [30, 86, 150, 100], SEASON = ['tavasz', 'nyar', 'osz', 'tel'];
   for (const v of [0, 1]) { DEF[`fenyo${v}`] = DEF[`fenyo${v}_ho`] = TREE; DEF[`fenyo${v}_a`] = TS; }
   for (const t of ['lomb0', 'lomb1', 'lomb2', 'nyir0', 'nyir1']) { for (const s of SEASON) DEF[`${t}_${s}`] = TREE; for (const s of ['nyar', 'tel']) DEF[`${t}_${s}_a`] = TS; }
   // képlapok: név → [horgony x, y, cella szélesség, magasság, oszlopok, sorok]
   const SHEET = { a_tehen: [22, 28, 60, 42, 10, 4], a_juh: [16, 20, 46, 30, 10, 4], a_malac: [17, 18, 44, 28, 10, 4], a_tyuk: [12, 15, 34, 24, 10, 4], g_traktor1: [33, 44, 96, 62, 12, 4], g_traktor2: [40, 53, 114, 76, 12, 4], g_kombajn1: [56, 54, 140, 86, 12, 4], g_kombajn2: [68, 65, 168, 106, 12, 4], g_kombajn1_ut: [56, 54, 140, 86, 12, 4], g_kombajn2_ut: [68, 65, 168, 106, 12, 4], m_till: [24, 24, 64, 38, 8, 2], m_weed: [32, 26, 76, 46, 8, 2], m_sow: [28, 32, 76, 50, 8, 2], m_spray: [46, 40, 116, 66, 8, 2] };
+  for (const k of ['g_teher', 'g_teher_gabona', 'g_teher_lada', 'g_teher_aru']) SHEET[k] = [36, 42, 122, 66, 12, 4];
+  for (let i = 0; i < 4; i++) SHEET['a_ember' + i] = [8, 16, 24, 22, 10, 4];
   const CARGO = ['burgonya', 'paprika', 'paradicsom', 'dinnye', 'szolo', 'alma', 'lucerna'], CROP = Object.keys(D.CROPS);
   for (const k of ['fert', ...CARGO]) SHEET['m_' + k] = [28, 36, 82, 56, 8, 2];
   for (const k of CROP) SHEET['n_' + k] = [40, 50, 80, 88, 6, 2];
   Object.assign(DEF, { karo: [6, 14, 16, 18], kerites_x: [6, 14, 44, 34], kerites_y: [38, 14, 44, 34] });
-  const TEX = ['fu_tavasz', 'fu_nyar', 'fu_osz', 'fu_tel', 'fold_raw', 'fold_till', 'fold_crop', 'fold_stub', 'ut', 'viz', 'jeg', 'ho'];
+  const TEX = ['fu_tavasz', 'fu_nyar', 'fu_osz', 'fu_tel', 'fold_raw', 'fold_till', 'fold_crop', 'fold_stub', 'ut', 'ko', 'viz', 'jeg', 'ho'];
   const spr = {}, tex = {}, pats = new Map();
 
   const mips = (im, w, h) => { const out = [im]; for (let i = 0; i < 2; i++) { const p = out[i], [c, k] = mk(Math.ceil(w / 2 ** (i + 1)), Math.ceil(h / 2 ** (i + 1))); k.imageSmoothingQuality = 'high'; k.drawImage(p, 0, 0, c.width, c.height); out.push(c); } return out; };
@@ -83,7 +88,7 @@
     if (near.length) cells.push({ ox, oy, near, far, sig: null, lo: null, hi: null });
   }
   function sign(c, S, env) { let h = env | 0; for (const [, , i] of c.far) { const b = S.bid[i]; h = Math.imul(h, 31) + S.terr[i] + (S.road[i] ? 4 : 0) + (S.fid[i] ? 8 : 0) + (b ? 16 + (b + 1) * 64 : 0) | 0; } return h; }
-  function build(c, S, m, ice, dens, shown) {
+  function build(c, S, m, ice, dens, town) {
     const { ox, oy } = c, w = CW * dens, h = CH * dens, at = (x, y) => x >= 0 && y >= 0 && x < N && y < N ? y * N + x : -1, wet = (x, y) => S.terr[Math.max(0, Math.min(N - 1, y)) * N + Math.max(0, Math.min(N - 1, x))] === 1;
     if (!layer) [layer, lk] = mk(CW * DENS, CH * DENS);
     const lo = dens === 1, name = lo ? 'lo' : 'hi'; let L = c[name]; if (!L || L.dens !== dens) { const [cv, k] = mk(w, h); L = c[name] = { cv, k, dens }; } L.sig = c.sig;
@@ -94,16 +99,22 @@
     k.globalCompositeOperation = 'soft-light'; k.fillStyle = 'rgba(255,250,215,.42)'; k.fillRect(ox, oy, CW, CH); k.globalCompositeOperation = 'source-over'; // napfényesebb fű
     for (let i = 0; i < 70; i++) { const [x, y] = iso(hash(i, 91) * N, hash(17, i) * N), r = 90 + hash(i, 5) * 170; if (x + r < ox || x - r > ox + CW || y + r / 2 < oy || y - r / 2 > oy + CH) continue; k.save(); k.translate(x, y); k.scale(1, .5); const gr = k.createRadialGradient(0, 0, 0, 0, 0, r), col = i % 3 === 0 ? '214,196,96' : i % 3 === 1 ? '16,38,10' : '150,190,70'; gr.addColorStop(0, `rgba(${col},.17)`); gr.addColorStop(1, `rgba(${col},0)`); k.fillStyle = gr; k.fillRect(-r, -r, 2 * r, 2 * r); k.restore(); }
     // letaposott föld az épületek körül
-    const seen = new Set(S.houses.slice(0, shown).map(o => o.y * N + o.x)), yard = c.near.filter(([, , i]) => S.bid[i] > 0 || seen.has(i));
+    const yard = c.near.filter(([, , i]) => S.bid[i] > 0 || town.tiles.has(i));
     if (yard.length) { const [q] = mask('y', ox, oy, 7, [[.25, .75, .5]], s => { s.beginPath(); for (const [x, y] of yard) rhomb(s, x - .12, y - .12, 1.24, 1.24); s.fill(); }); lay(k, q, ox, oy, dens, 'ut', .62); }
     // utak: kopott szél, kavics, füves középsáv
     const roads = c.near.filter(([, , i]) => S.road[i] && S.terr[i] !== 1);
-    const lines = s => { for (const [x, y] of roads) { const [a, b] = iso(x + .5, y + .5); let n = 0; for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { const i = at(x + dx, y + dy); if (i < 0 || !S.road[i]) continue; n++; const o = i >= 0 && S.terr[i] === 1 ? .62 : .52, [u, v] = iso(x + .5 + dx * o, y + .5 + dy * o); s.moveTo(a, b); s.lineTo(u, v); } if (!n) { s.moveTo(a - .1, b); s.lineTo(a + .1, b); } } };
+    const lines = (s, list = roads) => { for (const [x, y] of list) { const [a, b] = iso(x + .5, y + .5); let n = 0; for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { const i = at(x + dx, y + dy); if (i < 0 || !S.road[i]) continue; n++; const o = i >= 0 && S.terr[i] === 1 ? .62 : .52, [u, v] = iso(x + .5 + dx * o, y + .5 + dy * o); s.moveTo(a, b); s.lineTo(u, v); } if (!n) { s.moveTo(a - .1, b); s.lineTo(a + .1, b); } } };
     if (roads.length) {
       const [out, inn] = mask('r', ox, oy, 2.6, [[.12, .5, .35], [.42, .68, .4]], s => { s.lineCap = s.lineJoin = 'round'; s.lineWidth = 19; s.beginPath(); lines(s); s.stroke(); });
       const [mid] = mask('k', ox, oy, 1.6, [[.42, .8, .9]], s => { s.lineCap = 'round'; s.lineWidth = 4.5; s.beginPath(); lines(s); s.stroke(); });
       lay(k, out, ox, oy, dens, 'fold_raw', .7);
       lay(k, inn, ox, oy, dens, 'ut', 1, l => { l.globalCompositeOperation = 'destination-out'; l.globalAlpha = .6; l.setTransform(1, 0, 0, 1, 0, 0); l.drawImage(mid, PAD, PAD, CW, CH, 0, 0, CW * dens, CH * dens); l.globalAlpha = 1; });
+    }
+    // a falu kövezett utcái és főtere, földes szegéllyel
+    const paved = roads.filter(([x, y]) => town.paved(x, y)), sq = town.square;
+    if (paved.length || sq) {
+      const [rim, top] = mask('p', ox, oy, 1.4, [[.1, .4, .25], [.5, .7, .16]], s => { s.lineCap = s.lineJoin = 'round'; s.lineWidth = 22; s.beginPath(); lines(s, paved); s.stroke(); if (sq) { s.beginPath(); rhomb(s, ...sq); s.fill(); } });
+      lay(k, rim, ox, oy, dens, 'ut', .9); lay(k, top, ox, oy, dens, 'ko');
     }
     // víz: part, nedves szegély, víztükör
     const water = c.near.filter(([, , i]) => S.terr[i] === 1);
@@ -115,7 +126,7 @@
       for (const [x, y, i] of water) if (S.road[i]) { const r = (a, b) => at(a, b) >= 0 && S.road[at(a, b)], ns = r(x, y - 1) || r(x, y + 1), we = r(x - 1, y) || r(x + 1, y); if (we || !ns) P.draw(k, spr.hid_x, ...iso(x, y), dens); if (ns) P.draw(k, spr.hid_y, ...iso(x, y), dens); }
     }
     // virágok, magasabb fű
-    if (m > 1 && m < 9) for (const [x, y, i] of c.near) if (!S.terr[i] && !S.road[i] && !S.fid[i] && !S.bid[i]) { const u = hash(x * 7 + 3, y * 11 + 5), n = u < .1 ? 'bokor' : u < .16 && m > 2 && m < 9 ? 'virag' + Math.floor(u * 1000 % 3) : null; if (n) { const [a, b] = iso(x + .5, y + .5); P.draw(k, spr[n], a, b, dens, .55 + u * 2); } }
+    if (m > 1 && m < 9) for (const [x, y, i] of c.near) if (!S.terr[i] && !S.road[i] && !S.fid[i] && !(S.bid[i] > 0) && !town.tiles.has(i) && !(sq && x >= sq[0] && y >= sq[1] && x < sq[0] + sq[2] && y < sq[1] + sq[3])) { const u = hash(x * 7 + 3, y * 11 + 5), n = u < .1 ? 'bokor' : u < .16 && m > 2 && m < 9 ? 'virag' + Math.floor(u * 1000 % 3) : null; if (n) { const [a, b] = iso(x + .5, y + .5); P.draw(k, spr[n], a, b, dens, .55 + u * 2); } }
     k.restore(); if (!lo) return;
     // hótakaró külön rétegen, hogy fokozatosan jelenhessen meg
     const q = c.nk; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, CW, CH);
@@ -129,7 +140,7 @@
     // árnyékok külön rétegen: az egymásra eső árnyék nem sötétebb
     const a = c.hk; a.setTransform(1, 0, 0, 1, 0, 0); a.clearRect(0, 0, CW, CH); a.save(); a.setTransform(1, 0, 0, 1, -ox, -oy); clipMap(a);
     for (const [x, y, i] of c.far) if (S.terr[i] === 2) { const [px, py, s] = P.treeAt(x, y); P.draw(a, spr[treeShadow(P.tree(x, y, hash(x, y), m, false))], px, py, 1, s); }
-    for (const b of S.buildings) P.draw(a, spr[b.type + '_a'], ...iso(b.x, b.y), 1); S.houses.forEach((o, i) => { if (i < shown) P.draw(a, spr[(o.v === 'church' ? 'church' : 'h' + o.v) + '_a'], ...iso(o.x, o.y), 1); });
+    for (const b of S.buildings) P.draw(a, spr[b.type + '_a'], ...iso(b.x, b.y), 1); for (const o of town.list) P.draw(a, spr[o.t + '_a'], ...iso(o.x, o.y), 1); for (const [x, y] of town.lamps) P.draw(a, spr.lampa_a, ...iso(x + .9, y + .1), 1);
     a.restore();
   }
 
@@ -150,17 +161,17 @@
   // Minden cellának van egy kis felbontású, mindig kész képe (lo); a nagyításhoz való éles kép (hi) képkockánként egyesével készül el, így mozgatás közben nincs akadás.
   // Nagyítás és görgetés közben (busy) nem készül új kép, csak utána, hogy lassabb vagy leterhelt gépen is sima maradjon.
   let tick = 0, live = [], last = null;
-  P.ground = (g, S, cam, W, H, dpr, m, snow, shown) => {
-    const z = cam.z * dpr, dens = z <= 1.05 ? 1 : z <= 2.05 ? 2 : 3, ice = m < 2 && snow > .5, env = m * 1000 + (ice ? 500 : 0) + shown; tick++;
+  P.ground = (g, S, cam, W, H, dpr, m, snow, town) => {
+    const z = cam.z * dpr, dens = z <= 1.05 ? 1 : z <= 2.05 ? 2 : 3, ice = m < 2 && snow > .5, env = (m * 2 + (ice ? 1 : 0)) * 1000 + town.key; tick++;
     const tx = dpr * (W / 2 - cam.x * cam.z), ty = dpr * (H / 2 - cam.y * cam.z), X = v => Math.round(v * z + tx), Y = v => Math.round(v * z + ty);
     const fresh = last !== S; last = S; live = []; let job = null, rank = 9; const want = (c, d, k) => { if (k < rank) { rank = k; job = [c, d]; } };
     cells.forEach((c, i) => {
       const r = c.r = [X(c.ox), Y(c.oy), X(c.ox + CW), Y(c.oy + CH)], on = r[2] > 0 && r[3] > 0 && r[0] < W * dpr && r[1] < H * dpr;
       if (fresh || c.sig === null || on && c.env !== env || (tick + i) % (on ? 6 : 36) === 0) { c.sig = sign(c, S, env); c.env = env; }
-      if (on) { live.push(c); if (!c.lo || fresh) build(c, S, m, ice, 1, shown); if (dens > 1 && c.hi && c.hi.sig !== c.sig) want(c, dens, 0); else if (c.lo.sig !== c.sig) want(c, 1, 1); else if (dens > 1 && (!c.hi || c.hi.dens < dens)) want(c, dens, 2); }
+      if (on) { live.push(c); if (!c.lo || fresh) build(c, S, m, ice, 1, town); if (dens > 1 && c.hi && c.hi.sig !== c.sig) want(c, dens, 0); else if (c.lo.sig !== c.sig) want(c, 1, 1); else if (dens > 1 && (!c.hi || c.hi.dens < dens)) want(c, dens, 2); }
       else { if (c.hi && c.hi.dens === 3) c.hi = null; if (!c.lo || c.lo.sig !== c.sig) want(c, 1, 3); }
     });
-    if (job && !P.busy) build(job[0], S, m, ice, job[1], shown);
+    if (job && !P.busy) build(job[0], S, m, ice, job[1], town);
     P.stamp(g, 'base', 1);
   };
   const pick = (c, z) => { const h = c.hi, ok = h && (h.sig === c.sig || c.lo.sig !== c.sig); return ok && z > 1.05 ? h.cv : c.lo.cv; };

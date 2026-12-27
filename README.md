@@ -18,7 +18,8 @@ An original farm simulator set in Hungarian landscapes, with a modern interface.
 - **Processing:** windmill, oil press, wine cellar and cheese dairy. Wine gains value as it ages.
 - **Animal products:** milk, wool, eggs and pork go into storage and have their own market prices. Manure replaces fertilizer.
 - **Selling rules:** a lowest price and a reserve for each item, and the farm sells on its own.
-- **The village:** it grows with your reputation and opens the Harvest Fair, yearly supply contracts, a wholesale market and your own shop.
+- **The village:** it grows with your reputation, gets new buildings and paved streets at each level, and opens the Harvest Fair, yearly supply contracts, a wholesale market and your own shop.
+- **Life in the village:** people walk the streets, and a flatbed truck takes the goods you sell or deliver to the village, then comes back empty.
 - **Upgrades and scenarios:** six upgrades, and three challenges with a deadline (Dry decade, Indebted inheritance, Organic farm).
 - **Clearer numbers:** net worth and cash chart, and yearly results for each field.
 - **Roads matter:** rain and melting snow turn the ground to mud and slow machines off-road. Silos, cold stores and processing buildings need a road to the village to work at full pace.
@@ -59,7 +60,7 @@ The packages are not signed with a developer certificate. Windows SmartScreen ma
 - `web/js/sim.js`: the simulation, independent of rendering
 - `web/js/render.js`: isometric rendering
 - `web/js/photo.js`: the realistic images (terrain, buildings, crops, animals, machines) from the `web/gfx` folder. Setting `ON` to `false` brings back the old, drawn graphics.
-- `grafika/render.py` (terrain, buildings), `grafika/elok.py` (crops, animals, machines) and `grafika/termeles.py` (processing buildings, products): the scripts used to create the images in `web/gfx` (Blender 4.5)
+- `grafika/render.py` (terrain, buildings), `grafika/elok.py` (crops, animals, machines), `grafika/termeles.py` (processing buildings, products) and `grafika/falu.py` (village buildings, paving, people, truck): the scripts used to create the images in `web/gfx` (Blender 4.5)
 - `web/js/ui.js`: panels, input, saving
 - `web/js/audio.js`: sounds
 - `web/js/i18n.js`: the Hungarian translation; the code contains the English texts
