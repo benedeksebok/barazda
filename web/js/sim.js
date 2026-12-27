@@ -525,9 +525,18 @@
   }
   function hurt(s, f, d, why) {
     if (f.kind !== 'arable' || !f.crop || f.growth < 3) return;
-    const c = D.CROPS[f.crop], lost = (1 - f.dmg) * d; f.dmg = clamp(f.dmg + lost);
-    let t = '{0}: {1}, {2}% of the crop was lost.'; const p = [f.name, '=' + why, Math.round(lost * 100)];
-    if (s.insured) { const v = area(f) * c.yield * c.price * lost * .6 * clamp(f.growth / c.need); earn(s, 'Insurance', v); t += ' Insurance pays {3}.'; p.push({ usd: v }); }
+    const c = D.CROPS[f.crop], lost = (1 - f.dmg) * d, frost = why.startsWith('frost');
+    if (!f.dmg) f.frost = f.frostPay = 0;
+    f.dmg = clamp(f.dmg + lost);
+    let v = s.insured ? area(f) * c.yield * c.price * lost * .6 * clamp(f.growth / c.need) : 0, sum = lost; if (v) earn(s, 'Insurance', v);
+    // a kis fagykárok összegyűlnek, és csak a határt elérve szólnak: meteorológiai állomással 10%, nélküle 1%
+    if (frost) {
+      sum = f.frost = (f.frost || 0) + lost; v = f.frostPay = (f.frostPay || 0) + v;
+      if (Math.round(sum * 100) < (s.buildings.some(b => b.type === 'allomas') ? 10 : 1)) return;
+      f.frost = f.frostPay = 0;
+    }
+    let t = '{0}: {1}, {2}% of the crop was lost.'; const p = [f.name, '=' + why, Math.round(sum * 100)];
+    if (v) { t += ' Insurance pays {3}.'; p.push({ usd: v }); }
     note(s, 'bad', t, p, f.x + f.w / 2, f.y + f.h / 2);
   }
   function disasters(s, q) {

@@ -54,7 +54,7 @@
     viztorony: { name: 'Water tower', w: 1, h: 1, cost: 2600, up: 20, r: 9, desc: 'Lets you irrigate fields within 9 tiles.' },
     istallo:   { name: 'Barn', w: 2, h: 2, cost: 4200, up: 25, r: 10, desc: 'Winter shelter for animals within 10 tiles, and room for 120 t of manure.' },
     mehes:     { name: 'Apiary', w: 1, h: 1, cost: 850, up: 5, r: 7, desc: '+12% yield for nearby pollinated crops, plus honey income.' },
-    allomas:   { name: 'Weather station', w: 1, h: 1, cost: 1100, up: 6, desc: '7-day forecast instead of 3, and milder storm damage.' },
+    allomas:   { name: 'Weather station', w: 1, h: 1, cost: 1100, up: 6, desc: '7-day forecast instead of 3, and milder storm damage. Frost alerts only come once losses reach 10%.' },
     // make: from → to; k: termék tonnánként; rate: feldolgozott t/nap; run: üzemköltség tonnánként
     malom:     { name: 'Windmill', w: 2, h: 2, cost: 6400, up: 30, make: { from: ['buza'], to: 'liszt', k: .78, rate: 1.4, run: 4 }, desc: 'Grinds wheat into flour, up to 1.4 t a day.' },
     olajuto:   { name: 'Oil press', w: 2, h: 2, cost: 7800, up: 38, make: { from: ['napraforgo', 'repce'], to: 'olaj', k: .42, rate: 1.1, run: 6 }, desc: 'Presses sunflower and rapeseed into cooking oil, up to 1.1 t a day.' },

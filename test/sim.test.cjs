@@ -90,3 +90,14 @@ test('sárban is mindig van útvonal, és a gép inkább az utat választja', ()
   const s = game(); s.wx = { temp: 10, rain: 0, kind: 'sun' }; for (let m = 0; m <= 1; m += .05) { s.mud = m; const p = Sim.route(s, 16, 24, 10, 28); ok.ok(p && p.length >= 11, 'sár ' + m); }
   const roads = m => { s.mud = m; return Sim.route(s, 12, 25, 23, 25).filter(([x, y]) => s.road[y * 48 + x]).length; }; ok.ok(roads(1) >= roads(0) && roads(1) >= 10);
 });
+test('fagykár: állomással csak 10%-onként szól, nélküle 1% alatt hallgat, a biztosítás összege nem vész el', () => {
+  const run = (station, insured) => {
+    const s = game(), f = s.fields[0]; if (station) put(s, 'allomas'); s.insured = insured; s.log = []; s.fields = [f]; let paid = 0;
+    Object.assign(f, { crop: 'buza', growth: 50, dmg: 0, auto: {} });
+    for (let i = 0; i < 25; i++) { s.fc[0] = { temp: -19.5, rain: 0, kind: 'sun' }; days(s, 1); }
+    const n = s.log.filter(e => e.p && e.p[1] === '=frost damage'); for (const e of n) if (e.p[3]) paid += e.p[3].usd; return { f, n: n.map(e => e.p[2]), paid };
+  };
+  const a = run(true, false), b = run(false, false), c = run(true, true);
+  ok.ok(a.f.dmg > .7 && a.n.length >= 5 && a.n.length <= 7 && a.n.every(p => p >= 10), JSON.stringify(a.n)); near(a.f.dmg, b.f.dmg);
+  ok.ok(b.n.length > a.n.length && b.n.every(p => p >= 1)); ok.ok(c.paid > 0 && c.n.length === a.n.length);
+});
