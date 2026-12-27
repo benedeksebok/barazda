@@ -139,7 +139,8 @@
   }
   // amit a szabály, az elvállalt megrendelések és a következő szerződéses szállítás lefoglal: ehhez az automata eladás és a feldolgozás nem nyúl
   const reserved = (s, id) => (s.rules[id]?.keep || 0) + s.contracts.reduce((a, c) => a + (c.on && c.crop === id ? c.q : 0), 0) + s.supply.reduce((a, c) => a + (c.on && c.crop === id ? c.q : 0), 0);
-  const free = (s, id) => Math.max(0, s.stock[id] - reserved(s, id));
+  const sample = (s, id) => s.fair.entry === id ? .1 : 0; // a versenyre benevezett terményből ennyi tonna félre van téve: az eladás, a feldolgozás és az etetés sem viszi el
+  const free = (s, id) => Math.max(0, s.stock[id] - reserved(s, id) - sample(s, id));
   function landValue(s, p) {
     let v = 0; const px = p % Q * P, py = Math.floor(p / Q) * P;
     for (let y = py; y < py + P; y++) for (let x = px; x < px + P; x++) v += s.terr[at(x, y)] === 1 ? 25 : 70 + 130 * s.fert[at(x, y)];
@@ -670,7 +671,7 @@
   const goalOf = s => D.GOALS.find(g => !s.done[g.id]);
   function dayHerd(s, f, q) {
     const a = D.ANIMALS[f.animal], graze = q.m > 2 && q.m < 10 ? .55 : 0; let need = f.count * a.feed / 30 * (1 - graze);
-    for (const id of ['lucerna', 'kukorica']) { const u = Math.min(need, s.stock[id]); s.stock[id] -= u; need -= u; }
+    for (const id of ['lucerna', 'kukorica']) { const u = Math.min(need, Math.max(0, s.stock[id] - sample(s, id))); s.stock[id] -= u; need -= u; }
     if (need > 1e-6) pay(s, 'Feed', need * 74);
     const cold = s.wx.temp < 2 && !near(s, 'istallo', f);
     f.health = clamp(f.health + (cold ? -.012 : .006), .1);

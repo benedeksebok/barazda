@@ -127,7 +127,7 @@
     { id: 'contr', t: 'Complete 3 orders', h: 'The village sends orders to the Market panel, paying above market price.', r: 2500, f: s => s.stats.contracts / 3 },
     { id: 'proc', t: 'Process your first 20 tonnes', h: 'Build a mill, an oil press, a cellar or a dairy from the Build menu (6).', r: 1800, f: s => s.stats.processed / 20 },
     { id: 'tech', t: 'Buy an upgrade', h: 'You’ll find them in the Upgrades panel (U).', r: 1200, f: s => Object.keys(s.tech).length },
-    { id: 'fair', t: 'Win a prize at the Harvest Fair', h: 'Enter your best produce in the Village panel (V) before August 20.', r: 2000, f: s => s.stats.prizes },
+    { id: 'fair', t: 'Win a prize at the Harvest Fair', h: 'Enter your best produce in the Village panel (V) before August 20.', wait: s => s.lvl < 1 && 'Fill orders first: the fair opens to you once the village reaches the Village level (3 reputation points).', r: 2000, f: s => s.stats.prizes },
     { id: 'w1', t: 'Reach a net worth of $235,000', h: 'Land, buildings, machines and stock all count.', r: 4000, f: s => root.Sim.worth(s) / D.kft(235000) },
     { id: 'w2', t: 'Become the biggest farmer around: $750,000', h: 'Processed goods and yearly contracts bring in the most.', r: 0, f: s => root.Sim.worth(s) / D.kft(750000) },
     { id: 'town', t: 'Help the village grow into a town', h: 'Your reputation grows with orders, yearly contracts and prizes at the Harvest Fair.', r: 6000, f: s => s.lvl / 4 },

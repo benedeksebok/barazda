@@ -76,6 +76,12 @@ test('januárban a tavalyi termés alapján jönnek ajánlatok', () => { const s
 test('terményverseny augusztus 20-án: a jó minőség díjat ér', () => {
   const s = game(); s.lvl = 1; s.rep = 3; s.stock.buza = 5; s.qual.buza = 1; s.fair.entry = 'buza'; s.day = 7 * 30 + 18; days(s, 1); ok.equal(s.fair.last.place, 1); ok.equal(s.rep, 6); ok.equal(Sim.fairScore(s, 'buza'), 90);
 });
+test('a benevezett terményt az eladás, a feldolgozás és az etetés sem viszi el a verseny előtt', () => {
+  const run = (id, prep) => { const s = game(); s.lvl = 1; s.day = 6 * 30; s.stock[id] = 1; s.qual[id] = 1; s.fair.entry = id; prep(s); days(s, 49); ok.ok(s.stock[id] < .2, id + ' ' + s.stock[id]); ok.equal(s.fair.last?.id, id); };
+  run('buza', s => { s.rules.buza = { on: true }; }); run('napraforgo', s => put(s, 'olajuto'));
+  run('kukorica', s => { const f = land(s, 'pasture', 4, 4); ok.ok(Sim.buyAnimals(s, f.id, 'tehen', 10).ok); });
+});
+test('a terményverseny célja jelzi, hogy előbb Falu szint kell', () => { const g = D.GOALS.find(q => q.id === 'fair'), s = game(); ok.ok(g.wait(s)); s.lvl = 1; ok.ok(!g.wait(s)); });
 test('fejlesztés: szint, ár, egyszeri vásárlás', () => { const s = game(); ok.equal(Sim.buyTech(s, 'halo').ok, false); ok.ok(Sim.buyTech(s, 'csepp').ok); ok.equal(Sim.buyTech(s, 'csepp').ok, false); s.cash = 0; ok.equal(Sim.buyTech(s, 'muhely').ok, false); });
 test('munkák sorrendje: egy tábla saját munkái nem cserélhetők fel', () => { const s = game(), J = (id, field) => ({ id, field, type: 'weed', i: 0, veh: 0 }); s.jobs = [J(1, 1), J(2, 1), J(3, 2)]; ok.equal(Sim.moveJob(s, 2, -1).ok, false); ok.ok(Sim.moveJob(s, 3, -1).ok); ok.deepEqual(s.jobs.map(j => j.id), [1, 3, 2]); ok.equal(Sim.moveJob(s, 1, -1).ok, false); });
 test('az egyszerre indított gépek egymás után, távolságot tartva hagyják el a színt', () => {
@@ -94,7 +100,7 @@ test('az 1-es verziójú mentés átalakul és továbbjátszható', () => {
   days(s, 720); sane(s); const again = migrate(JSON.parse(JSON.stringify(s))); ok.deepEqual(again, JSON.parse(JSON.stringify(s)));
 });
 test('minden adat- és szimulációs szövegnek van magyar fordítása, azonos helyőrzőkkel', () => {
-  const need = new Set(D.MONTHS); for (const o of [D.ITEMS, D.ANIMALS, D.BUILDINGS, D.VEHICLES, D.JOBS, D.MAPS, D.TECH, D.SCENARIOS, D.VILLAGE]) for (const v of Object.values(o)) for (const k of ['name', 'desc', 'one', 'prod', 'goal', 'perk']) if (v[k]) need.add(v[k]); for (const g of D.GOALS) need.add(g.t).add(g.h);
+  const need = new Set(D.MONTHS); for (const o of [D.ITEMS, D.ANIMALS, D.BUILDINGS, D.VEHICLES, D.JOBS, D.MAPS, D.TECH, D.SCENARIOS, D.VILLAGE]) for (const v of Object.values(o)) for (const k of ['name', 'desc', 'one', 'prod', 'goal', 'perk']) if (v[k]) need.add(v[k]); for (const g of D.GOALS) { need.add(g.t).add(g.h); if (g.wait) need.add(g.wait({ lvl: 0 })); }
   const src = fs.readFileSync(W + 'sim.js', 'utf8'); for (const m of src.matchAll(/(?:why: |j\.wait = |(?:pay|earn)\(s, )'([^']+)'/g)) need.add(m[1]);
   const ui = fs.readFileSync(W + 'ui.js', 'utf8'); for (const m of ui.matchAll(/[^\w$.]T\('([^']+)'/g)) need.add(m[1]);
   ok.deepEqual([...need].filter(k => !(k in L.HU)), []); const ph = t => (t.match(/\{\d\}/g) || []).sort().join(); ok.deepEqual(Object.entries(L.HU).filter(([a, b]) => ph(a) !== ph(b)), []);
