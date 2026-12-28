@@ -6,7 +6,7 @@ An original farm simulator set in Hungarian landscapes, with a modern interface.
 
 ## Gameplay video
 
-[![Watch the gameplay video: a year on the farm in 95 seconds](screenshots/gameplay-video.webp)](https://benedeksebok.github.io/barazda/video/gameplay.mp4)
+[![Watch the gameplay video: a year on the farm in 95 seconds](screenshots/gameplay-video.webp)](https://youtu.be/XRXMSChrBxI)
 
 A year on a River Bend farm in 95 seconds. Click the image to play it.
 

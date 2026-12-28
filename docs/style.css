@@ -57,7 +57,7 @@ nav .logo{padding-left:0;display:flex;align-items:center;gap:10px;font-weight:70
 
 /* videó */
 .video{padding-bottom:0}
-.video video{display:block;width:100%;height:auto;aspect-ratio:16/9;margin-top:36px;border-radius:14px;background:var(--soft);box-shadow:0 14px 34px #0e1c13aa}
+.video iframe{display:block;border:0;width:100%;height:auto;aspect-ratio:16/9;margin-top:36px;border-radius:14px;background:var(--soft);box-shadow:0 14px 34px #0e1c13aa}
 
 /* növények */
 .crops{display:grid;grid-template-columns:repeat(3,1fr);gap:36px 40px;margin-top:44px}
