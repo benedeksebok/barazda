@@ -33,6 +33,28 @@ A year on a River Bend farm in 95 seconds. Click the image to play it.
 
 Saves from 1.0 appear in the menu and are converted when loaded. The original saves are kept unchanged.
 
+## System requirements
+
+### Mac
+
+| | Minimum |
+|---|---|
+| System | macOS 13 |
+| Processor | Apple silicon, M1 |
+| Memory | 8 GB |
+
+### Windows
+
+| | Minimum (1366×768 or a small farm) | Recommended (1920×1080) |
+|---|---|---|
+| System | Windows 10, 64-bit | Windows 10 or 11, 64-bit |
+| Processor | 2 cores, about 2.5 GHz | 4 cores, Intel Core i7-6700 or better |
+| Memory | 4 GB | 8 GB |
+| Graphics | DirectX 11, integrated is fine | DirectX 11 with 2 GB of video memory, or recent integrated graphics |
+| Disk space | 500 MB | 500 MB |
+
+The Windows figures are estimates based on measurements on a single PC (Core i7-6700, GeForce RTX 3070); integrated graphics have not been tested. Speed depends mostly on the processor's single-core performance. Very large farms can stutter even on the recommended configuration, especially zoomed out or in full screen at high resolutions; a smaller window helps.
+
 ## Running the game
 
 Requires [Node.js](https://nodejs.org) 22 or later.

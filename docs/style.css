@@ -38,6 +38,14 @@ nav .logo{padding-left:0;display:flex;align-items:center;gap:10px;font-weight:70
 .files{margin-top:36px;align-items:start}
 .files p{color:var(--mute);margin:4px 0 18px;max-width:34em}
 #download .lead{margin-top:36px}
+.req{margin-top:36px}
+.req table+h3{margin-top:36px}
+.req table{width:100%;max-width:960px;margin-top:12px;border-collapse:collapse;text-align:left;line-height:1.4}
+.req th,.req td{padding:12px 16px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.req th{font-weight:700}
+.req tbody th{width:22%}.req thead th{width:39%}.req thead [colspan]{width:78%}
+.req small{display:block;font-size:15px;font-weight:500;color:var(--mute)}
+.req p{margin-top:14px;max-width:62ch;color:var(--mute)}
 
 /* évszakok */
 .seasons{position:relative}
